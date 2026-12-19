@@ -13,6 +13,7 @@ const navLinks = [
 
 export default function TopNavbar({ activeTab, setActiveTab, userState, username }) {
   const xpPercent = userState.xp ? Math.min(100, (userState.xp / (userState.level * 100 + 50)) * 100) : 0;
+  const { theme } = useTheme();
 
   return (
     <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
