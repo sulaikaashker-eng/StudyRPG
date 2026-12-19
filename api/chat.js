@@ -1,6 +1,7 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
+const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 
 const systemInstructions = {
   planner: "You are a helpful study planner agent. Break topics into step-by-step daily study schedules and quests.",
@@ -13,6 +14,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  if (!genAI) {
+    console.error('Missing GEMINI_API_KEY environment variable');
+    return res.status(500).json({ error: 'Missing GEMINI_API_KEY' });
+  }
+
   const { agent, message } = req.body;
 
   if (!agent || !systemInstructions[agent]) {
@@ -20,8 +26,9 @@ export default async function handler(req, res) {
   }
 
   try {
+    // Using a current stable model
     const model = genAI.getGenerativeModel({ 
-        model: "gemini-1.5-flash",
+        model: "gemini-2.5-flash",
         systemInstruction: systemInstructions[agent]
     });
 
@@ -30,7 +37,18 @@ export default async function handler(req, res) {
     
     res.status(200).json({ reply });
   } catch (error) {
-    console.error('AI Error:', error);
-    res.status(500).json({ error: 'Failed to generate response' });
+    // Log detailed error info for debugging
+    console.error('Gemini API Error:', {
+      status: error.status,
+      statusText: error.statusText,
+      message: error.message,
+      stack: error.stack
+    });
+
+    // Return upstream status code if available, otherwise 500
+    const statusCode = error.status || 500;
+    const errorMessage = error.message || 'Failed to generate response';
+    
+    res.status(statusCode).json({ error: errorMessage });
   }
 }
