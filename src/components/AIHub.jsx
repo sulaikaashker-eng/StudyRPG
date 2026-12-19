@@ -7,25 +7,25 @@ const agentDetails = {
     name: 'Planner Agent',
     desc: 'Create structured study schedules, daily plans, and topic breakdowns tailored to your curriculum.',
     icon: Sparkles,
-    tint: 'bg-primaryLight text-primary',
+    tint: 'bg-blue-50 text-blue-600',
     badge: 'Study Plan',
-    badgeColor: 'bg-primaryLight text-primary',
+    badgeColor: 'bg-blue-100 text-blue-600',
   },
   quiz: {
     name: 'Quiz Agent',
     desc: 'Generate recall questions, MCQs, and interactive quizzes with instant feedback and explanations.',
     icon: BookOpen,
-    tint: 'bg-successLight text-success',
+    tint: 'bg-green-50 text-green-600',
     badge: 'Practice',
-    badgeColor: 'bg-successLight text-success',
+    badgeColor: 'bg-green-100 text-green-600',
   },
   exam: {
     name: 'Exam Agent',
     desc: 'Get exam-style questions, revision notes, and preparation tips for board & competitive exams.',
     icon: FileText,
-    tint: 'bg-infoLight text-info',
+    tint: 'bg-indigo-50 text-indigo-600',
     badge: 'Board Prep',
-    badgeColor: 'bg-infoLight text-info',
+    badgeColor: 'bg-indigo-100 text-indigo-600',
   },
 };
 
@@ -137,13 +137,13 @@ export default function AIHub() {
           isSelected ? 'border-primary ring-2 ring-primary/20' : ''
         }`}
       >
-        {isSelected && <div className="absolute inset-0 bg-primary/5 rounded-card pointer-events-none" />}
-        <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${info.tint} mb-4`}>
-          <info.icon size={26} />
+        {isSelected && <div className="absolute inset-0 bg-primary/5 rounded-xl pointer-events-none" />}
+        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${info.tint} mb-4`}>
+          <info.icon size={24} />
         </div>
         <div className="flex items-center gap-2 mb-2">
           <h3 className="text-lg font-bold text-navy">{info.name}</h3>
-          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${info.badgeColor}`}>{info.badge}</span>
+          <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${info.badgeColor}`}>{info.badge}</span>
         </div>
         <p className="text-secondary text-sm leading-relaxed flex-1 mb-4">{info.desc}</p>
         <div className="flex items-center justify-between pt-3 border-t border-border">
@@ -179,7 +179,7 @@ export default function AIHub() {
             </button>
             
             <div className="mb-4">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center {agentInfo.tint} mb-3">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${agentInfo.tint} mb-3`}>
                 <agentInfo.icon size={28} />
               </div>
               <h3 className="text-xl font-bold text-navy">{agentInfo.name}</h3>

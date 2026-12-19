@@ -95,15 +95,39 @@ export default function FocusTimer({ onComplete, setStatus }) {
           </div>
           <button
             onClick={pauseTimer}
-            className={`w-full px-4 py-3 rounded-xl border border-border text-primary font-medium hover:bg-primaryLight transition-all ${state === 'running' ? 'bg-primaryLight text-primary' : ''}`}
+            className={['px-8 py-2.5 rounded-xl bg-slate-900 text-white font-medium hover:bg-slate-800 transition-all inline-flex items-center gap-2', state === 'running' && 'bg-primaryLight text-primary'].filter(Boolean).join(' ')}
           >
-            {state === 'running' ? 'Pause' : 'Resume'}
+            <span>{state === 'running' ? 'Pause' : 'Resume'}</span>
           </button>
         </div>
 
-        {/* Circular Progress Ring */}
-        <div className="relative w-64 md:w-72 md:h-64 md:mx-auto mb-4">
-          <div className="absolute inset-0 rounded-full border-4 border-border" />
+        {/* Circular Progress Ring Container */}
+        <div className="relative w-56 h-56 mx-auto flex items-center justify-center mb-4">
+          {/* Session Type Label - absolutely centered */}
+          <motion.h2
+            className="absolute inset-0 flex flex-col items-center justify-center text-4xl md:text-5xl font-mono font-bold text-navy"
+            key={timeLeft}
+          >
+            FOCUS SESSION
+          </motion.h2>
+          <motion.h2
+            className="absolute inset-0 flex flex-col items-center justify-center"
+            key={timeLeft}
+          >
+            {formatTime(timeLeft)}
+          </motion.h2>
+
+          {/* Focus/Break Toggle - absolutely centered below */}
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex">
+            <button
+              onClick={pauseTimer}
+              className={`px-8 py-2.5 rounded-xl bg-slate-900 text-white font-medium hover:bg-slate-800 transition-all inline-flex items-center gap-2 ${state === 'running' ? 'bg-primaryLight text-primary' : ''}`}
+            >
+              <span>{state === 'running' ? 'Pause' : 'Resume'}</span>
+            </button>
+          </div>
+
+          {/* Circular Progress Ring */}
           {state === 'running' && (
             <motion.div
               className="absolute inset-0 rounded-full border-4 border-primary"
@@ -111,12 +135,9 @@ export default function FocusTimer({ onComplete, setStatus }) {
               transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
             />
           )}
-          <motion.h2
-            className="text-4xl md:text-5xl font-mono font-bold text-navy"
-            key={timeLeft}
-          >
-            {formatTime(timeLeft)}
-          </motion.h2>
+
+          {/* Center circle with empty ring background */}
+          <div className="absolute inset-0 rounded-full border-4 border-border" />
         </div>
 
         {/* XP Pill */}
