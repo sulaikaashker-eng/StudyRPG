@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Play, Pause, Square, RotateCcw } from 'lucide-react';
 import { calculateLevelProgress } from '../lib/gameLogic';
@@ -7,9 +7,19 @@ export default function FocusTimer({ onComplete, setStatus }) {
   const [hours, setHours] = useState(0);
   const [minutes, setMinutes] = useState(25);
   const [timerState, setTimerState] = useState('idle');
+  const [timeLeft, setTimeLeft] = useState(25 * 60);
+
+  // Refs to store latest values so the interval does NOT depend on hours/minutes/totalSeconds in closure
+  const totalSecondsRef = useRef(25 * 60);
+  const onCompleteRef = useRef(onComplete);
+
+  // Update refs whenever onComplete or the computed total changes
+  useEffect(() => {
+    totalSecondsRef.current = hours * 3600 + minutes * 60;
+    onCompleteRef.current = onComplete;
+  }, [hours, minutes, onComplete]);
 
   const totalMinutes = hours * 60 + minutes;
-  const totalSeconds = hours * 3600 + minutes * 60;
 
   const formatTime = (totalSeconds) => {
     const h = Math.floor(totalSeconds / 3600);
@@ -19,26 +29,28 @@ export default function FocusTimer({ onComplete, setStatus }) {
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
-  // Single countdown effect: one useEffect when timerState === 'running'
+  // Single countdown effect: dependency array is [timerState] ONLY
   useEffect(() => {
-    let id = null;
-    if (timerState === 'running') {
-      id = window.setInterval(() => {
-        setTimeLeft(prev => {
-          if (prev <= 1) {
-            window.clearInterval(id);
-            setTimerState('idle');
-            onComplete(Math.max(50, (hours * 60 + minutes) * 2));
-            return totalSeconds;
-          }
-          return prev - 1;
-        });
-      }, 1000);
+    if (timerState !== 'running') return;
+
+    const id = window.setInterval(() => {
+      setTimeLeft(prev => {
+        // Only decrement; handle completion OUTSIDE this callback
+        return prev <= 1 ? 0 : prev - 1;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(id);
+  }, [timerState]); // <-- dependency array is [timerState] ONLY
+
+  // Completion effect: watches timeLeft and timerState
+  useEffect(() => {
+    if (timerState === 'running' && timeLeft === 0) {
+      setTimerState('idle');
+      setTimeLeft(totalSecondsRef.current);
+      onCompleteRef.current?.(Math.max(50, (hours * 60 + minutes) * 2));
     }
-    return () => {
-      if (id) window.clearInterval(id);
-    };
-  }, [timerState, hours, minutes, totalSeconds]);
+  }, [timerState, timeLeft]);
 
   const presetOptions = [
     { name: '15m', minutes: 15 },
@@ -74,7 +86,7 @@ export default function FocusTimer({ onComplete, setStatus }) {
     setTimeLeft(hours * 3600 + minutes * 60);
   };
 
-  // Sync timeLeft whenever hours/minutes change while not running
+  // Sync timeLeft whenever hours/minutes change while not running, or when custom inputs change
   useEffect(() => {
     if (timerState !== 'running') {
       setTimeLeft(hours * 3600 + minutes * 60);
@@ -94,7 +106,7 @@ export default function FocusTimer({ onComplete, setStatus }) {
         {/* Timer Display */}
         <div className="text-center mb-6">
           <span className="text-6xl sm:text-7xl font-bold tabular-nums dark:text-slate-100">
-            {formatTime(totalSeconds)}
+            {formatTime(timeLeft)}
           </span>
         </div>
 
@@ -160,10 +172,10 @@ export default function FocusTimer({ onComplete, setStatus }) {
           <button
             onClick={handleStartOrToggle}
             type="button"
-            disabled={timerState === 'running' ? false : totalSeconds <= 0}
+            disabled={timerState === 'running' ? false : totalMinutes <= 0}
             className="flex-1 px-4 py-2 rounded-lg border border-border text-primary font-medium hover:bg-primaryLight transition-all"
           >
-            {timerState === 'running' ? 'Pause' : timerState === 'paused' && totalSeconds < hours * 3600 + minutes * 60 ? 'Resume' : 'Start'}
+            {timerState === 'running' ? 'Pause' : timerState === 'paused' && timeLeft < totalSecondsRef.current ? 'Resume' : 'Start'}
           </button>
           <button
             onClick={handleReset}
