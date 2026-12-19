@@ -1,0 +1,9 @@
+{
+  "subjects": {
+    "Mathematics": ["Real Numbers", "Polynomials", "Quadratic Equations", "Arithmetic Progressions", "Triangles"],
+    "Physics": ["Light - Reflection and Refraction", "Human Eye and Colourful World", "Electricity", "Magnetic Effects"],
+    "Chemistry": ["Chemical Reactions", "Acids, Bases and Salts", "Metals and Non-metals", "Carbon and its Compounds"],
+    "Biology": ["Life Processes", "Control and Coordination", "Reproduction", "Heredity"],
+    "Social Science": ["History", "Geography", "Political Science", "Economics"]
+  }
+}
