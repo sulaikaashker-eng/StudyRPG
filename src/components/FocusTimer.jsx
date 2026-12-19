@@ -94,11 +94,11 @@ export default function FocusTimer({ onComplete, setStatus }) {
   }, [hours, minutes, timerState]);
 
   return (
-    <div className="bg-white rounded-card border border-border shadow-sm p-6 md:p-8 max-w-xl mx-auto dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100">
+    <div className="bg-white rounded-card border border-border shadow-sm p-6 md:p-8 max-w-xl mx-auto bg-background dark:bg-slate-900 dark:border-border dark:text-text-primary">
       {/* Header */}
       <header className="mb-6">
-        <h2 className="text-2xl font-bold text-navy dark:text-slate-100">FOCUS ROOM / Deep study timer</h2>
-        <p className="text-secondary">Structured study sessions with XP rewards</p>
+        <h2 className="text-2xl font-bold text-navy dark:text-text-primary">FOCUS ROOM / Deep study timer</h2>
+        <p className="text-secondary dark:text-text-muted">Structured study sessions with XP rewards</p>
       </header>
 
       {/* Left: Timer Display + Controls */}
@@ -117,7 +117,7 @@ export default function FocusTimer({ onComplete, setStatus }) {
               key={i}
               onClick={() => handlePreset(p.minutes)}
               whileHover={{ y: -2, transition: { duration: 0.2 }}}
-              className={`px-4 py-2 rounded-xl border border-border bg-${p.name === 'Custom' ? 'primaryLight' : 'background'} text-${p.name === 'Custom' ? 'primary' : 'text-secondary'} text-sm font-medium transition-all duration-150 dark:bg-slate-800 dark:text-slate-200 ${timerState === 'running' ? 'opacity-50 cursor-not-allowed' : ''}`}>
+              className={`px-4 py-2 rounded-xl border border-border bg-${p.name === 'Custom' ? 'primaryLight' : 'background'} text-${p.name === 'Custom' ? 'primary' : 'text-secondary'} text-sm font-medium transition-all duration-150 dark::bg-slate-800 dark::text-slate-200 ${timerState === 'running' ? 'opacity-50 cursor-not-allowed' : ''}`}>
               {p.name}
             </motion.button>
           ))}
@@ -131,15 +131,15 @@ export default function FocusTimer({ onComplete, setStatus }) {
             <div className="flex flex-col items-center gap-1">
               <button
                 onClick={() => setHours(h => Math.max(0, h - 1))}
-                className="w-10 h-10 rounded-xl border border-border bg-background text-secondary flex items-center justify-center hover:bg-primaryLight transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-10 h-10 rounded-xl border border-border bg-background text-secondary flex items-center justify-center hover:bg-primaryLight transition-all disabled:opacity-50 disabled:cursor-not-allowed dark:text-text-primary dark:hover:bg-primaryLight"
                 disabled={timerState === 'running'}
               >
                 -
               </button>
-              <span className="min-w-[40px] text-center text-navy font-medium">{hours}h</span>
+              <span className="min-w-[40px] text-center text-navy font-medium dark:text-text-primary">{hours}h</span>
               <button
                 onClick={() => setHours(h => Math.min(9, h + 1))}
-                className="w-10 h-10 rounded-xl border border-border bg-background text-secondary flex items-center justify-center hover:bg-primaryLight transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-10 h-10 rounded-xl border border-border bg-background text-secondary flex items-center justify-center hover:bg-primaryLight transition-all disabled:opacity-50 disabled:cursor-not-allowed dark:text-text-primary"
                 disabled={timerState === 'running'}
               >
                 +
@@ -150,15 +150,15 @@ export default function FocusTimer({ onComplete, setStatus }) {
             <div className="flex flex-col items-center gap-1">
               <button
                 onClick={() => setMinutes(m => Math.max(0, m - 5))}
-                className="w-10 h-10 rounded-xl border border-border bg-background text-secondary flex items-center justify-center hover:bg-primaryLight transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-10 h-10 rounded-xl border border-border bg-background text-secondary flex items-center justify-center hover:bg-primaryLight transition-all disabled:opacity-50 disabled:cursor-not-allowed dark:text-text-primary"
                 disabled={timerState === 'running'}
               >
                 -
               </button>
-              <span className="min-w-[40px] text-center text-navy font-medium">{minutes > 0 ? `${minutes}m` : ''}</span>
+              <span className="min-w-[40px] text-center text-navy font-medium dark:text-text-primary">{minutes > 0 ? `${minutes}m` : ''}</span>
               <button
                 onClick={() => setMinutes(m => Math.min(180, m + 5))}
-                className="w-10 h-10 rounded-xl border border-border bg-background text-secondary flex items-center justify-center hover:bg-primaryLight transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-10 h-10 rounded-xl border border-border bg-background text-secondary flex items-center justify-center hover:bg-primaryLight transition-all disabled:opacity-50 disabled:cursor-not-allowed dark:text-text-primary"
                 disabled={timerState === 'running'}
               >
                 +
@@ -173,14 +173,14 @@ export default function FocusTimer({ onComplete, setStatus }) {
             onClick={handleStartOrToggle}
             type="button"
             disabled={timerState === 'running' ? false : totalMinutes <= 0}
-            className="flex-1 px-4 py-2 rounded-lg border border-border text-primary font-medium hover:bg-primaryLight transition-all"
+            className="flex-1 px-4 py-2 rounded-lg border border-border text-primary font-medium hover:bg-primaryLight transition-all dark:text-text-primary dark:hover:bg-primaryLight/90"
           >
             {timerState === 'running' ? 'Pause' : timerState === 'paused' && timeLeft < totalSecondsRef.current ? 'Resume' : 'Start'}
           </button>
           <button
             onClick={handleReset}
             type="button"
-            className="px-4 py-2 rounded-lg border border-border text-secondary font-medium hover:bg-gray-100 transition-all"
+            className="px-4 py-2 rounded-lg border border-border text-secondary font-medium hover:bg-gray-100 dark:hover:bg-slate-800 transition-all dark:text-slate-300"
           >
             Reset
           </button>
@@ -191,7 +191,7 @@ export default function FocusTimer({ onComplete, setStatus }) {
       <div className="grid md:grid-cols-2 gap-6">
         <motion.div
           whileHover={{ y: -2, boxShadow: 'card-hover' }}
-          className="bg-white rounded-card border border-border shadow-sm p-5 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100"
+          className="bg-white rounded-card border border-border shadow-sm p-5 bg-background dark:bg-slate-900 dark:border-border dark:text-text-primary"
         >
           <h3 className="text-lg font-semibold text-navy mb-3">Progress</h3>
           

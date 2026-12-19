@@ -36,11 +36,23 @@ export default {
         // Additional Tailwind-compatible colors
         secondary: '#4B5563',
         muted: '#6B7280',
-        // Dark mode colors
+        // Dark mode color tokens (mapped to CSS variables for darkMode: 'class')
         darkCard: '#18181B',
         darkBorder: '#303030',
         darkText: '#F4F4F5',
         darkMuted: '#71717A',
+        // Dark mode palette overrides
+        dark: {
+          background: '#0b0c10',
+          card: '#18181b',
+          border: '#303030',
+          primary: '#0258E8',
+          text: {
+            primary: '#f4f4f5',
+            secondary: '#71717a',
+            muted: '#9aa0a5',
+          },
+        },
       },
       boxShadow: {
         'card': '0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05)',

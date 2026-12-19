@@ -81,7 +81,7 @@ export default function App() {
       />
 
       {/* Mobile Bottom Nav */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border z-40">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-background border-t border-border z-40 dark:text-text-primary">
         <div className="grid grid-cols-5">
           {[
             { id: 'dashboard' },
@@ -93,7 +93,7 @@ export default function App() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className="py-2 flex flex-col items-center gap-1 transition-colors"
+              className="py-2 flex flex-col items-center gap-1 transition-colors dark:text-text-primary"
             >
               <span className="text-xl">{navEmojis[tab.id]}</span>
               <span className="text-xs font-medium">{tabLabels[tab.id]}</span>

@@ -64,19 +64,19 @@ export default function AIHub() {
     if (!text) return <span />;
     const lines = text.split('\n');
     return (
-      <div className="prose prose-slate max-w-none">
+      <div className="prose prose-slate max-w-none bg-white dark:bg-slate-900 dark:text-text-primary">
         {lines.map((line, i) => {
           const trimmed = line.trim();
-          if (trimmed.startsWith('### ')) return <h3 key={i} className="text-lg font-bold text-navy mt-4 mb-2">{trimmed.slice(4)}</h3>;
-          if (trimmed.startsWith('## ')) return <h2 key={i} className="text-xl font-bold text-navy mt-4 mb-2">{trimmed.slice(3)}</h2>;
-          if (trimmed.startsWith('# ')) return <h1 key={i} className="text-2xl font-bold text-navy mt-4 mb-2">{trimmed.slice(2)}</h1>;
-          if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) return <li key={i} className="ml-6 list-disc my-1">{renderInline(trimmed.slice(2))}</li>;
-          if (trimmed.match(/^\d+\. /)) return <li key={i} className="ml-6 list-decimal my-1">{renderInline(trimmed.replace(/^\d+\.\s/, ''))}</li>;
+          if (trimmed.startsWith('### ')) return <h3 key={i} className="text-lg font-bold text-navy dark:text-text-primary mt-4 mb-2">{trimmed.slice(4)}</h3>;
+          if (trimmed.startsWith('## ')) return <h2 key={i} className="text-xl font-bold text-navy dark:text-text-primary mt-4 mb-2">{trimmed.slice(3)}</h2>;
+          if (trimmed.startsWith('# ')) return <h1 key={i} className="text-2xl font-bold text-navy dark:text-text-primary mt-4 mb-2">{trimmed.slice(2)}</h1>;
+          if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) return <li key={i} className="ml-6 list-disc my-1 dark:text-text-primary">{renderInline(trimmed.slice(2))}</li>;
+          if (trimmed.match(/^\d+\. /)) return <li key={i} className="ml-6 list-decimal my-1 dark:text-text-primary">{renderInline(trimmed.replace(/^\d+\.\s/, ''))}</li>;
           if (trimmed === '') return <div key={i} className="h-4" />;
           
           // Render with math support
           const processed = renderMath(trimmed);
-          return <p key={i} className="my-2" dangerouslySetInnerHTML={{ __html: processed }} />;
+          return <p key={i} className="my-2 dark:text-text-primary" dangerouslySetInnerHTML={{ __html: processed }} />;
         })}
       </div>
     );
@@ -133,7 +133,7 @@ export default function AIHub() {
         key={agent}
         whileHover={{ y: -4, boxShadow: 'card-hover' }}
         onClick={() => setActiveAgent(agent)}
-        className={`relative bg-white rounded-card border border-border shadow-sm flex flex-col h-full transition-all ${
+        className={`relative bg-white rounded-card border border-border shadow-sm dark:bg-slate-900 dark:text-text-primary flex flex-col h-full transition-all ${
           isSelected ? 'border-primary ring-2 ring-primary/20' : ''
         }`}
       >
@@ -142,11 +142,11 @@ export default function AIHub() {
           <info.icon size={24} />
         </div>
         <div className="flex items-center gap-2 mb-2">
-          <h3 className="text-lg font-bold text-navy">{info.name}</h3>
+          <h3 className="text-lg font-bold text-navy dark:text-text-primary">{info.name}</h3>
           <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${info.badgeColor}`}>{info.badge}</span>
         </div>
-        <p className="text-secondary text-sm leading-relaxed flex-1 mb-4">{info.desc}</p>
-        <div className="flex items-center justify-between pt-3 border-t border-border">
+        <p className="text-secondary text-sm leading-relaxed flex-1 mb-4 dark:text-text-primary">{info.desc}</p>
+        <div className="flex items-center justify-between pt-3 border-t border-border dark:border-slate-800">
           <span className="text-sm font-medium text-primary flex items-center gap-1">
             Open Agent <ArrowRight size={14} />
           </span>
