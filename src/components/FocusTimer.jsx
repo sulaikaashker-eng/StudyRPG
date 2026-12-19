@@ -30,9 +30,7 @@ export default function FocusTimer({ onComplete, setStatus }) {
     { name: 'Mock Test', work: 90, break: 15 },
   ];
 
-  const startTimer = () => {
-    if (state === 'running' || (hours === 0 && minutes === 0)) return;
-    setState('running');
+  const startInterval = () => {
     intervalRef.current = setInterval(() => {
       setTimeLeft(prev => {
         if (prev <= 1) {
@@ -46,6 +44,17 @@ export default function FocusTimer({ onComplete, setStatus }) {
     }, 1000);
   };
 
+  const startTimer = () => {
+    if (state === 'running' || (hours === 0 && minutes === 0)) return;
+    if (timeLeft <= 0) {
+      setHours(25);
+      setMinutes(0);
+      setTimeLeft(25 * 60);
+    }
+    setState('running');
+    startInterval();
+  };
+
   const toggleTimer = () => {
     if (state === 'running') {
       clearInterval(intervalRef.current);
@@ -53,32 +62,17 @@ export default function FocusTimer({ onComplete, setStatus }) {
     } else if (state === 'paused') {
       clearInterval(intervalRef.current);
       setState('running');
-      intervalRef.current = setInterval(() => {
-        setTimeLeft(prev => {
-          if (prev <= 1) {
-            clearInterval(intervalRef.current);
-            setState('idle');
-            onComplete(Math.max(50, (hours * 60 + minutes) * 2));
-            return (hours * 3600 + minutes * 60);
-          }
-          return prev - 1;
-        });
-      }, 1000);
+      startInterval();
     } else {
       // idle state - start timer
       if (hours === 0 && minutes === 0) return;
+      if (timeLeft <= 0) {
+        setHours(25);
+        setMinutes(0);
+        setTimeLeft(25 * 60);
+      }
       setState('running');
-      intervalRef.current = setInterval(() => {
-        setTimeLeft(prev => {
-          if (prev <= 1) {
-            clearInterval(intervalRef.current);
-            setState('idle');
-            onComplete(Math.max(50, (hours * 60 + minutes) * 2));
-            return (hours * 3600 + minutes * 60);
-          }
-          return prev - 1;
-        });
-      }, 1000);
+      startInterval();
     }
   };
 
