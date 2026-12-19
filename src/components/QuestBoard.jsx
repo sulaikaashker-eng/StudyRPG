@@ -77,7 +77,7 @@ export default function QuestBoard({ userState, onUpdate }) {
           <div className="flex-1">
             <label className="block text-sm font-medium text-secondary mb-1">Quest Title</label>
             <input
-              className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-navy placeholder-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="w-full bg-white border border-border rounded-xl px-4 py-3 text-navy placeholder-secondary dark:border-slate-800 dark:bg-slate-900 dark:text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               placeholder="e.g., Complete Physics Chapter 3 exercises..."
               value={taskTitle}
               onChange={(e) => setTaskTitle(e.target.value)}
@@ -88,7 +88,7 @@ export default function QuestBoard({ userState, onUpdate }) {
           <div className="sm:w-48">
             <label className="block text-sm font-medium text-secondary mb-1">Category</label>
             <select
-              className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none"
+              className="w-full bg-white border border-border rounded-xl px-4 py-3 text-navy dark:border-slate-800 dark:bg-slate-900 dark:text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
             >
@@ -115,16 +115,16 @@ export default function QuestBoard({ userState, onUpdate }) {
           </h3>
           <span className="text-xs text-gray-500">Filter:</span>
         </div>
-        <div className="px-5 py-2 divide-y divide-gray-200">
+        <div className="px-5 py-2 divide-y divide-gray-200 dark:divide-slate-800">
           {['all', 'daily', 'study', 'practice', 'board', 'revision'].map(f => (
             <motion.button
               key={f}
               onClick={() => setFilter(f)}
               whileHover={{ y: -2, transition: { duration: 0.2 }}}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium transition-colors dark:text-slate-100 ${
                 filter === f
-                  ? 'bg-blue-100 text-blue-800'
-                  : 'text-gray-600 hover:bg-blue-50'
+                  ? 'bg-blue-100 dark:text-slate-900 text-blue-800'
+                  : 'text-gray-600 dark:hover:bg-slate-700 hover:bg-blue-50'
               }`}
             >
               {f === 'all' ? 'All' : categoryOptions.find(c => c.id === f)?.label}
@@ -197,20 +197,20 @@ export default function QuestBoard({ userState, onUpdate }) {
         {/* Completed Quests (Right) */}
         {completedTasks.length > 0 && (
           <motion.div className="dark:bg-slate-900 dark:border-slate-800">
-            <div className="px-5 py-4 border-b border-gray-200">
-              <h3 className="font-semibold text-navy flex items-center gap-2">
+            <div className="px-5 py-4 border-b border-border dark:border-slate-800">
+              <h3 className="font-semibold text-navy dark:text-text-primary flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-success" /> Completed
                 {completedTasks.length}
               </h3>
             </div>
-            <motion.ul className="divide-y divide-gray-200 max-h-60 overflow-y-auto">
+            <motion.ul className="divide-y divide-gray-200 dark:divide-slate-800 max-h-60 overflow-y-auto">
               {completedTasks.slice(-5).reverse().map(task => {
                 const cat = categoryOptions.find(c => c.id === task.category) || categoryOptions[0];
                 return (
-                  <li key={task.id} className="p-4 bg-blue-50">
+                  <li key={task.id} className="p-4 bg-white dark:bg-slate-900">
                     <div className="flex items-center gap-3">
                       <CheckCircle2 className="w-5 h-5 text-success flex-shrink-0" />
-                      <p className="font-medium text-navy truncate flex-1">{task.title}</p>
+                      <p className="font-medium text-navy dark:text-text-primary truncate flex-1">{task.title}</p>
                       <CategoryBadge category={task.category} />
                     </div>
                   </li>

@@ -89,24 +89,24 @@ export default function Multiplayer({ userState, currentStatus }) {
     const rankColor = rankColors[rank - 1] || '#6B7280';
     return (
       <motion.div
-        className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 mb-2"
+        className="bg-white rounded-xl border border-border shadow-sm p-3 mb-2 dark:bg-slate-900 dark:border-slate-800 dark:text-text-primary"
         whileHover={{ y: -2, transition: { duration: 0.2 }}}
       >
         <div className="flex items-center justify-between">
-          <div className={`w-8 h-8 rounded-full bg-${rankColor === '#FBBf24' ? '#FBBf24' : rankColor === '#E5E7EB' ? '#E5E7EB' : '#CBD5E1'} text-white flex items-center justify-center font-bold text-sm ${isOnline ? 'ring-2 ring-primary/20' : ''}`}>
+          <div className={`w-8 h-8 rounded-full bg-${rankColor === '#FBBf24' ? '#FBBf24' : rankColor === '#E5E7EB' ? '#E5E7EB' : '#CBD5E1'} dark:text-white flex items-center justify-center font-bold text-sm ${isOnline ? 'ring-2 ring-primary/20' : ''}`}>
             {rank}
           </div>
           <div className="flex items-center gap-3">
-            <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center font-medium text-xs">
+            <div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-slate-700 flex items-center justify-center font-medium text-xs dark:text-text-primary">
               {username.charAt(0).toUpperCase()}
             </div>
             <div>
-              <p className="font-medium text-navy">{username}</p>
-              <p className="text-xs text-gray-500">Lv {level}</p>
+              <p className="font-medium text-navy dark:text-text-primary">{username}</p>
+              <p className="text-xs text-gray-500 dark:text-slate-400">Lv {level}</p>
             </div>
           </div>
           <div className="text-right">
-            <p className="font-semibold text-primary">{xp.toLocaleString()} XP</p>
+            <p className="font-semibold text-primary dark:text-text-primary">{xp.toLocaleString()} XP</p>
             <StatusBadge status={isOnline ? 'Focusing' : 'Idle'} />
           </div>
         </div>
@@ -132,7 +132,7 @@ export default function Multiplayer({ userState, currentStatus }) {
         </div>
         <form onSubmit={saveUsername} className="flex flex-col sm:flex-row gap-3">
           <input
-            className="flex-1 bg-white border border-gray-200 rounded-xl px-4 py-3 text-navy placeholder-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+            className="flex-1 bg-white border border-border rounded-xl px-4 py-3 text-navy placeholder-secondary dark:border-slate-800 dark:bg-slate-900 dark:text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             placeholder="Enter your username..."
             value={usernameInput}
             onChange={(e) => setUsernameInput(e.target.value)}
@@ -150,10 +150,10 @@ export default function Multiplayer({ userState, currentStatus }) {
 
       {/* Leaderboard Section */}
       {!isSupabaseConfigured ? (
-        <div className="bg-white rounded-xl border border-yellow-200 text-yellow-600 p-8">
+        <div className="bg-white rounded-xl border border-border p-8 dark:bg-slate-900 dark:border-slate-800 dark:text-text-primary">
           <AlertCircle className="w-12 h-12 mx-auto mb-3" />
-          <p className="font-medium text-navy">Supabase Not Configured</p>
-          <p className="text-sm mt-1">Add credentials to <code className="bg-gray-100 px-1.5 py-0.5 rounded">.env.local</code> to enable multiplayer features.</p>
+          <p className="font-medium text-navy dark:text-text-primary">Supabase Not Configured</p>
+          <p className="text-sm mt-1 dark:text-slate-400">Add credentials to <code className="bg-gray-100 px-1.5 py-0.5 rounded">.env.local</code> to enable multiplayer features.</p>
         </div>
       ) : (
         <motion.div className="grid grid-cols-1 lg:grid-cols-2 gap-4 dark:bg-slate-900 dark:border-slate-800">
@@ -210,17 +210,17 @@ export default function Multiplayer({ userState, currentStatus }) {
 
             <ul className="divide-y divide-gray-200 max-h-80 overflow-y-auto">
               {onlineUsers.map((u, i) => (
-                <li key={i} className="p-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
+                <li key={i} className="p-4 flex items-center justify-between dark:hover:bg-slate-800 transition-colors">
                   <div className="flex items-center gap-3">
                     <div className="relative">
-                      <div className="w-6 h-6 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-medium">
+                      <div className="w-6 h-6 bg-blue-100 dark:bg-slate-700 text-blue-600 dark:text-text-primary rounded-full flex items-center justify-center font-medium">
                         {u.username.charAt(0).toUpperCase()}
                       </div>
                       <span className="absolute bottom-0 right-0 w-1.5 h-1.5 bg-green-500 rounded-full border-2 border-white" />
                     </div>
                     <div>
-                      <p className="font-medium text-navy">{u.username}</p>
-                      <p className="text-xs text-gray-500">Level {u.level}</p>
+                      <p className="font-medium text-navy dark:text-text-primary">{u.username}</p>
+                      <p className="text-xs text-gray-500 dark:text-slate-400">Level {u.level}</p>
                     </div>
                   </div>
                   <StatusBadge status={u.status} />

@@ -54,15 +54,15 @@ export default function Dashboard({ userState }) {
           <motion.div
             key={i}
             whileHover={{ y: -2, boxShadow: 'card-hover' }}
-            className={`bg-white p-5 rounded-card border border-border shadow-sm flex items-start gap-4 transition-all dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100`}
+            className={`bg-white p-5 rounded-card border border-border shadow-sm flex items-start gap-4 transition-all bg-background dark:bg-slate-900 dark:border-border dark:text-text-primary`}
           >
             <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ${stat.bg}`}>
               <stat.icon className="w-5 h-5" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-secondary">{stat.label}</p>
-              <p className="text-2xl font-bold text-navy mt-1">{stat.value}</p>
-              <p className="text-xs text-muted-rose mt-1">{stat.trend}</p>
+              <p className="text-sm font-medium text-secondary dark:text-text-muted">{stat.label}</p>
+              <p className="text-2xl font-bold text-navy dark:text-text-primary mt-1">{stat.value}</p>
+              <p className="text-xs text-muted-rose dark:text-text-muted mt-1">{stat.trend}</p>
             </div>
           </motion.div>
         ))}
@@ -75,8 +75,8 @@ export default function Dashboard({ userState }) {
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
           <div>
-            <h3 className="text-lg font-semibold text-navy">Level {userState.level} Progress</h3>
-            <p className="text-sm text-secondary">Complete quests and focus sessions to advance</p>
+            <h3 className="text-lg font-semibold text-navy dark:text-text-primary">Level {userState.level} Progress</h3>
+            <p className="text-sm text-secondary dark:text-text-muted">Complete quests and focus sessions to advance</p>
           </div>
           <div className="flex items-center gap-4 sm:ml-auto">
             <span className="text-sm font-semibold text-primary">

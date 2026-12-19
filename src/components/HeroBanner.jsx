@@ -24,7 +24,7 @@ export default function HeroBanner({ userState, onNavigate }) {
     <motion.div 
       initial={{ opacity: 0, y: 10 }} 
       animate={{ opacity: 1, y: 0 }} 
-      className="dark:bg-gradient-to-r dark:from-primary-light dark:via-white dark:to-secondary-light relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary-light via-white to-white p-6 md:p-8 border border-border"
+      className="dark:bg-gradient-to-r dark:from-primary-light dark:via-white dark:to-secondary-light relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary-light via-white to-white p-6 md:p-8 border border-border dark:text-text-primary"
     >
       {/* Subtle decorative elements */}
       <div className="absolute -top-10 -right-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />
@@ -37,10 +37,10 @@ export default function HeroBanner({ userState, onNavigate }) {
             <span className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
             New Study Session Ready
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-navy leading-tight mb-3">
+          <h1 className="text-3xl md:text-4xl font-bold text-navy dark:text-text-primary leading-tight mb-3">
             Master Your Curriculum, <span className="text-primary">One Quest at a Time</span>
           </h1>
-          <p className="text-text-secondary text-base md:text-lg mb-6 max-w-md">
+          <p className="text-text-secondary text-base md:text-lg dark:text-text-primary mb-6 max-w-md">
             Structured study plans, focused sessions, and AI-powered guidance to ace your exams.
           </p>
           

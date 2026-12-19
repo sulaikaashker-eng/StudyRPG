@@ -23,7 +23,7 @@ export default function TopNavbar({ activeTab, setActiveTab, userState, username
           <span className="w-8 h-8 rounded-full bg-navy flex items-center justify-center text-white font-black text-lg">
             S
           </span>
-          <span className="text-xl font-bold text-navy tracking-tight">StudyRPG</span>
+          <span className="text-xl font-bold text-navy dark:text-slate-100 tracking-tight">StudyRPG</span>
         </div>
 
         {/* Center Nav Links - Pill Track */}
@@ -71,10 +71,10 @@ export default function TopNavbar({ activeTab, setActiveTab, userState, username
           <button
             aria-label="Toggle color theme"
             onClick={() => useTheme().toggleTheme()}
-            className="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 transition-colors"
+            className="flex items-center gap-2 p-2 rounded-lg shrink-0 w-9 h-9 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors"
           >
             <svg
-              className={`w-5 h-5 text-slate-900 dark:text-slate-100`}
+              className={`w-4 h-4 text-slate-900 dark:hidden dark:block`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
