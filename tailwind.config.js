@@ -4,6 +4,7 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
@@ -35,6 +36,11 @@ export default {
         // Additional Tailwind-compatible colors
         secondary: '#4B5563',
         muted: '#6B7280',
+        // Dark mode colors
+        darkCard: '#18181B',
+        darkBorder: '#303030',
+        darkText: '#F4F4F5',
+        darkMuted: '#71717A',
       },
       boxShadow: {
         'card': '0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05)',

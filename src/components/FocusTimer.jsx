@@ -59,10 +59,10 @@ export default function FocusTimer({ onComplete, setStatus }) {
   const totalMinutes = hours * 60 + minutes;
 
   return (
-    <div className="bg-white rounded-card border border-border shadow-sm p-6 md:p-8 max-w-xl mx-auto">
+    <div className="bg-white rounded-card border border-border shadow-sm p-6 md:p-8 max-w-xl mx-auto dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100">
       {/* Header */}
       <header className="mb-6">
-        <h2 className="text-2xl font-bold text-navy">FOCUS ROOM / Deep study timer</h2>
+        <h2 className="text-2xl font-bold text-navy dark:text-slate-100">FOCUS ROOM / Deep study timer</h2>
         <p className="text-secondary">Structured study sessions with XP rewards</p>
       </header>
 
@@ -80,7 +80,7 @@ export default function FocusTimer({ onComplete, setStatus }) {
                 setTimeLeft(p.work * 60);
               }}
               whileHover={{ y: -2, transition: { duration: 0.2 }}}
-              className={`px-4 py-2 rounded-xl border border-border bg-${sessionType === p.name ? 'primary' : 'background'} text-${sessionType === p.name ? 'white' : 'primary'} text-sm font-medium transition-all duration-150`}
+              className={`px-4 py-2 rounded-xl border border-border bg-${sessionType === p.name ? 'primaryLight' : 'background'} text-${sessionType === p.name ? 'primary' : 'text-secondary'} text-sm font-medium transition-all duration-150 dark:bg-slate-800 dark:text-slate-200`}
             >
               {p.name}
             </motion.button>
@@ -100,11 +100,11 @@ export default function FocusTimer({ onComplete, setStatus }) {
           {/* Timer label and countdown inside the circle */}
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
             {/* FOCUS SESSION label - small uppercase */}
-            <span className="text-[10px] font-semibold tracking-wider uppercase text-slate-500 mb-2">
+            <span className="text-[10px] font-semibold tracking-wider uppercase text-slate-500 dark:text-slate-400 mb-2">
               FOCUS SESSION
             </span>
             {/* Large timer - tabular nums */}
-            <span className="text-4xl sm:text-5xl font-bold tabular-nums text-navy">
+            <span className="text-4xl sm:text-5xl font-bold tabular-nums dark:text-slate-100">
               {formatTime(timeLeft)}
             </span>
           </div>
@@ -142,7 +142,7 @@ export default function FocusTimer({ onComplete, setStatus }) {
 
         {/* XP Pill */}
         {state !== 'idle' && (
-          <div className="bg-primaryLight text-primary px-4 py-3 rounded-xl text-center text-sm mt-3">
+          <div className="bg-primaryLight text-primary px-4 py-3 rounded-xl text-center text-sm mt-3 dark:bg-slate-800 dark:text-slate-100">
             <span className="font-medium">+2 XP on finish</span>
           </div>
         )}

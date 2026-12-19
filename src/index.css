@@ -2,6 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Light/Dark mode base - Tailwind darkMode: 'class' handles .dark selector */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  /* Light mode defaults (already set by Tailwind defaults) */
+  /* Dark mode overrides - applied when .dark class is on html element */
+  .dark {
+    --background: #0b0c10;
+    --card: #18181b;
+    --border: #303030;
+    --primary: #0258E8;
+    --primary-light: #0e2450;
+    --primary-dark: #0147c0;
+    --navy: #0b1e40;
+    --navy-light: #1e3a5f;
+    --text-primary: #f4f4f5;
+    --text-secondary: #71717a;
+    --text-muted: #9aa0a5;
+    --border: #303030;
+  }
+  body {
+    @apply bg-background text-text-primary antialiased;
+  }
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #4a5568;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2d3748;
+  }
+}
+
 /* Focus visible for accessibility */
 *:focus-visible {
   @apply outline-none ring-2 ring-blue-600/40 ring-offset-2 ring-offset-background;

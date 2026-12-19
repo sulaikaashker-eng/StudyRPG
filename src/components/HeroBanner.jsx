@@ -5,7 +5,7 @@ import { Award, Zap, Flame, Coins, Play, Target } from 'lucide-react';
 const StatPill = ({ icon: Icon, label, value, color, bgColor }) => (
   <motion.div 
     whileHover={{ scale: 1.02 }} 
-    className={`px-4 py-3 rounded-xl bg-white/70 backdrop-blur-sm border border-border/50 flex items-center gap-2 ${bgColor}`}
+    className={`px-4 py-3 rounded-xl bg-white/70 backdrop-blur-sm border border-border/50 flex items-center gap-2 ${bgColor} dark:bg-slate-900/80 dark:border-slate-800/50`}
   >
     <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${color}`}>
       <Icon size={16} />
@@ -24,7 +24,7 @@ export default function HeroBanner({ userState, onNavigate }) {
     <motion.div 
       initial={{ opacity: 0, y: 10 }} 
       animate={{ opacity: 1, y: 0 }} 
-      className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary-light via-white to-white p-6 md:p-8 border border-border"
+      className="dark:bg-gradient-to-r dark:from-primary-light dark:via-white dark:to-secondary-light relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary-light via-white to-white p-6 md:p-8 border border-border"
     >
       {/* Subtle decorative elements */}
       <div className="absolute -top-10 -right-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />

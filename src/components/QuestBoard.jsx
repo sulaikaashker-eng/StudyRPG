@@ -67,7 +67,7 @@ export default function QuestBoard({ userState, onUpdate }) {
     >
       {/* Add Quest Form */}
       <motion.div
-        className="bg-white rounded-card border border-border shadow-sm p-5"
+        className="dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100"
       >
         <h3 className="text-lg font-semibold text-navy mb-4 flex items-center gap-2">
           <Plus className="w-5 h-5 text-primary" /> Add New Quest
@@ -108,7 +108,7 @@ export default function QuestBoard({ userState, onUpdate }) {
       </motion.div>
 
       {/* Filter Pills */}
-      <motion.div className="bg-white rounded-card border border-border shadow-sm overflow-hidden">
+      <motion.div className="dark:bg-slate-900 dark:border-slate-800">
         <div className="px-5 py-3 border-b border-gray-200 flex items-center justify-between">
           <h3 className="font-semibold text-navy flex items-center gap-2">
             <Trophy size={18} /> Quests
@@ -137,7 +137,7 @@ export default function QuestBoard({ userState, onUpdate }) {
       {/* Quest Lists - Two Column Layout */}
       <motion.div className="space-y-5">
         {/* Active Quests (Left) */}
-        <motion.div className="bg-white rounded-card border border-border shadow-sm overflow-hidden">
+        <motion.div className="dark:bg-slate-900 dark:border-slate-800">
           <div className="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
             <h3 className="font-semibold text-navy flex items-center gap-2">
               <Circle className="w-5 h-5 text-primary" /> Active Quests
@@ -196,7 +196,7 @@ export default function QuestBoard({ userState, onUpdate }) {
 
         {/* Completed Quests (Right) */}
         {completedTasks.length > 0 && (
-          <motion.div className="bg-white rounded-card border border-border shadow-sm overflow-hidden">
+          <motion.div className="dark:bg-slate-900 dark:border-slate-800">
             <div className="px-5 py-4 border-b border-gray-200">
               <h3 className="font-semibold text-navy flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-success" /> Completed

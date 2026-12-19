@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { LayoutDashboard, Target, Clock, Bot, Users, Award, Zap, Coins } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 const navLinks = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -64,6 +65,27 @@ export default function TopNavbar({ activeTab, setActiveTab, userState, username
           <div className="bg-white/90 backdrop-blur rounded-full px-3 py-1 text-sm font-medium text-slate-600">
             <Coins size={13} className="w-3 h-3 mr-1" /> {userState.coins ?? 0}
           </div>
+
+          {/* Theme Toggle */}
+          <button
+            aria-label="Toggle color theme"
+            onClick={() => useTheme().toggleTheme()}
+            className="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 transition-colors"
+          >
+            <svg
+              className={`w-5 h-5 ${theme === 'dark' ? 'text-yellow-400' : 'text-gray-700'}`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              {theme === 'dark' ? (
+                <path d="M20.845 15.193a2.5 2.5 0 0 1-1.58.198 11.5 11.5 0 0 0-6.473-.658c-.33-.146-.682-.198-1.033-.198-.314 0-.654.04-.992.117a11.52 11.52 0 0 0-6.657 2.513 2.5 2.5 0 0 1-1.997-1.005c-.31-.316-.55.65-.55 1.058a9.5 9.5 0 0 0 4.065 6.898l.027.014a2.5 2.5 0 0 1 1.485.363 9.5 9.5 0 0 0 6.78 2.281 9.5 9.5 0 0 0 2.227-6.768 9.5 9.5 0 0 0-6.867-2.361 2.5 2.5 0 0 1-1.028-2.093 11.5 11.5 0 0 0-6.392.719 2.5 2.5 0 0 1-1.57-.208m-11.268.958c.053.208.078.426.078.653s-.025.445-.078.653a9.5 9.5 0 0 1-4.066 6.898l-.027.014a2.5 2.5 0 0 1-1.485.363 9.5 9.5 0 0 0-6.78 2.281 9.5 9.5 0 0 0-2.227-6.768 9.5 9.5 0 0 0-6.867 2.361 2.5 2.5 0 0 1-1.028 2.093 11.5 11.5 0 0 0-6.392-.719 2.5 2.5 0 0 1-1.58.208 11.5 11.5 0 0 0 6.473.658c.33.146.682.198 1.033.198.38 0 .714-.05.992-.117a11.52 11.52 0 0 0 6.657-2.513 2.5 2.5 0 0 1 1.997 1.005c.31.316.55.65.55 1.058a9.5 9.5 0 0 0-4.065 6.898l-.027.014a2.5 2.5 0 0 1-1.485.363 9.5 9.5 0 0 0-6.78-2.281 9.5 9.5 0 0 0-2.227 6.768 9.5 9.5 0 0 0-6.867-2.361 2.5 2.5 0 0 1 1.028-2.093 11.5 11.5 0 0 0 6.392.719 2.5 2.5 0 0 1 1.58-.208m11.508-.778a7.5 7.5 0 0 1-6.197 1.51 2.5 2.5 0 1 0 3.997 4.897 2.5 2.5 0 0 0 1.487-2.21 7.5 7.5 0 0 1 6.197-1.51c.13-.146.128-.33.128-.516s-.002-.37-.128-.516" />
+              ) : (
+                <path d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 15.523 2 10 6.477 2 12 2zm0 2c.828 0 1.681.145 2.414.41L18.172 7H9.5a.5.5 0 0 0-.414.707l3.076 3.171a.5.5 0 0 0 .688-.197h2.318a.5.5 0 0 0 .395-.576L15.11 8.59L12 4.59zm0 5.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm0 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" />
+              )}
+            </svg>
+            <span className="sr-only">Toggle color theme</span>
+          </button>
         </div>
       </div>
     </nav>

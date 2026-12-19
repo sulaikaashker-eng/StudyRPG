@@ -46,7 +46,7 @@ export default function Dashboard({ userState }) {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="space-y-6"
+      className="dark:bg-gradient-to-r dark:from-primary-light dark:via-white dark:to-secondary-light relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary-light via-white to-white p-6 md:p-8 border border-border"
     >
       {/* Stat Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -54,7 +54,7 @@ export default function Dashboard({ userState }) {
           <motion.div
             key={i}
             whileHover={{ y: -2, boxShadow: 'card-hover' }}
-            className={`bg-white p-5 rounded-card border border-border shadow-sm flex items-start gap-4 transition-all`}
+            className={`bg-white p-5 rounded-card border border-border shadow-sm flex items-start gap-4 transition-all dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100`}
           >
             <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ${stat.bg}`}>
               <stat.icon className="w-5 h-5" />
@@ -71,7 +71,7 @@ export default function Dashboard({ userState }) {
       {/* Progress Section */}
       <motion.div
         whileHover={{ y: -2, boxShadow: 'card-hover' }}
-        className="bg-white p-6 rounded-card border border-border shadow-sm"
+        className="dark:bg-slate-900 dark:border-slate-800"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
           <div>
@@ -87,7 +87,7 @@ export default function Dashboard({ userState }) {
             </span>
           </div>
         </div>
-        <div className="h-4 bg-primaryLight rounded-full overflow-hidden border border-border">
+        <div className="h-4 bg-primaryLight rounded-full overflow-hidden border border-border dark:bg-slate-800 dark:border-slate-600">
           <motion.div
             className="h-full bg-primary rounded-full"
             animate={{ width: `${progress.percent}%` }}
@@ -101,7 +101,7 @@ export default function Dashboard({ userState }) {
         {/* Today's Quests Card */}
         <motion.div
           whileHover={{ y: -2, boxShadow: 'card-hover' }}
-          className="bg-white rounded-card border border-border shadow-sm p-5"
+          className="bg-white rounded-card border border-border shadow-sm p-5 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100"
         >
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-lg font-semibold text-navy">Today's Quests</h3>
@@ -113,7 +113,7 @@ export default function Dashboard({ userState }) {
         {/* Focus Timer Card */}
         <motion.div
           whileHover={{ y: -2, boxShadow: 'card-hover' }}
-          className="bg-white rounded-card border border-border shadow-sm p-5"
+          className="bg-white rounded-card border border-border shadow-sm p-5 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100"
         >
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-lg font-semibold text-navy">Focus Timer</h3>
@@ -125,7 +125,7 @@ export default function Dashboard({ userState }) {
         {/* AI Hub Quick Card */}
         <motion.div
           whileHover={{ y: -2, boxShadow: 'card-hover' }}
-          className="bg-white rounded-card border border-border shadow-sm p-5"
+          className="bg-white rounded-card border border-border shadow-sm p-5 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100"
         >
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-lg font-semibold text-navy">AI Hub</h3>

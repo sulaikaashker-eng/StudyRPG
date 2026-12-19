@@ -121,7 +121,7 @@ export default function Multiplayer({ userState, currentStatus }) {
       className="space-y-6"
     >
       {/* Identity Card */}
-      <motion.div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
+      <motion.div className="dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-lg font-semibold text-navy flex items-center gap-2">
             <User className="w-5 h-5 text-primary" /> Player Identity
@@ -156,9 +156,9 @@ export default function Multiplayer({ userState, currentStatus }) {
           <p className="text-sm mt-1">Add credentials to <code className="bg-gray-100 px-1.5 py-0.5 rounded">.env.local</code> to enable multiplayer features.</p>
         </div>
       ) : (
-        <motion.div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <motion.div className="grid grid-cols-1 lg:grid-cols-2 gap-4 dark:bg-slate-900 dark:border-slate-800">
           {/* Leaderboard */}
-          <motion.div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <motion.div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-800">
             <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center"><Trophy size={18} /></div>
@@ -199,7 +199,7 @@ export default function Multiplayer({ userState, currentStatus }) {
           </motion.div>
 
           {/* Online Now */}
-          <motion.div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <motion.div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-800">
             <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center"><Users size={18} /></div>
