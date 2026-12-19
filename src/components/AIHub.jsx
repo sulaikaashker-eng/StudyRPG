@@ -170,7 +170,7 @@ export default function AIHub() {
           </div>
         </div>
       ) : (
-        <div className="h-[calc(100vh-140px)] min-h-[560px] flex overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-5 items-start min-h-[600px] max-h-[760px] overflow-hidden rounded-2xl border border-slate-200 bg-white">
           {/* Left Sidebar */}
           <div className="w-72 shrink-0 overflow-y-auto border-r border-slate-200 p-5">
             <button onClick={() => setActiveAgent(null)} className="mb-4 text-secondary hover:text-primary flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-primaryLight transition-colors">
@@ -205,7 +205,7 @@ export default function AIHub() {
           </div>
 
           {/* Right chat pane */}
-          <div className="flex-1 flex flex-col min-h-0 min-w-0">
+          <div className="flex flex-col overflow-hidden">
             {/* Top header */}
             <div className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white">
               <div>
@@ -215,7 +215,7 @@ export default function AIHub() {
             </div>
 
             {/* Messages area */}
-            <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-4">
+            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
               {currentState.messages.length === 0 && (
                 <div className="text-center text-gray-500 py-8">
                   <div className="w-12 h-12 mx-auto mb-3 opacity-50">
