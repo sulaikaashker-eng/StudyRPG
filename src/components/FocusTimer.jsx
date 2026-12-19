@@ -8,6 +8,7 @@ export default function FocusTimer({ onComplete, setStatus }) {
   const [minutes, setMinutes] = useState(25);
   const [timeLeft, setTimeLeft] = useState(25 * 60);
   const [state, setState] = useState('idle');
+  const [sessionType, setSessionType] = useState('classic');
   const intervalRef = useRef(null);
 
   const formatTime = (totalSeconds) => {
@@ -22,6 +23,12 @@ export default function FocusTimer({ onComplete, setStatus }) {
     setStatus(state === 'running' ? 'Focusing' : 'Idle');
     return () => clearInterval(intervalRef.current);
   }, [state, setStatus]);
+
+  const presetOptions = [
+    { name: 'Classic', work: 25, break: 5 },
+    { name: 'Deep Work', work: 50, break: 10 },
+    { name: 'Mock Test', work: 90, break: 15 },
+  ];
 
   const startTimer = () => {
     if (state === 'running' || (hours === 0 && minutes === 0)) return;
@@ -44,7 +51,7 @@ export default function FocusTimer({ onComplete, setStatus }) {
 
   const updateDuration = (h, m) => {
     if (state !== 'idle') return;
-    setHours(Math.min(12, Math.max(0, h)));
+    setHours(Math.min(120, Math.max(0, h)));
     setMinutes(Math.min(59, Math.max(0, m)));
     setTimeLeft(h * 3600 + m * 60);
   };
@@ -52,59 +59,173 @@ export default function FocusTimer({ onComplete, setStatus }) {
   const totalMinutes = hours * 60 + minutes;
 
   return (
-    <div className="flex flex-col items-center justify-center p-8 bg-card rounded-2xl border border-border shadow-sm">
-      {/* Duration Controls */}
-      {state === 'idle' && (
-        <div className="w-full max-w-md space-y-6 mb-8">
-          <div>
-            <label className="block text-sm font-medium text-text-secondary mb-2">Quick Presets</label>
-            <div className="flex flex-wrap gap-2">
-              {[{h:0,m:15},{h:0,m:25},{h:0,m:45},{h:1,m:0},{h:1,m:30},{h:2,m:0}].map((p, i) => (
-                <button key={i} onClick={() => updateDuration(p.h, p.m)} className={`px-4 py-2 rounded-xl border border-border bg-background hover:bg-primary-light hover:border-primary transition-all font-medium ${totalMinutes === p.h*60+p.m ? 'bg-primary text-white border-primary' : 'text-text-secondary'}`}>
-                  {p.h > 0 ? `${p.h}h ` : ''}{p.m > 0 ? `${p.m}m` : ''}
-                </button>
+    <div className="bg-white rounded-card border border-border shadow-sm p-6 md:p-8 max-w-xl mx-auto">
+      {/* Header */}
+      <header className="mb-6">
+        <h2 className="text-2xl font-bold text-navy">FOCUS ROOM / Deep study timer</h2>
+        <p className="text-secondary">Structured study sessions with XP rewards</p>
+      </header>
+
+      {/* Left: Focus/Break Toggle + Progress Ring */}
+      <div className="mb-6">
+        {/* Session Type Presets */}
+        <div className="flex flex-wrap gap-2 mb-4">
+          {presetOptions.map((p, i) => (
+            <motion.button
+              key={i}
+              onClick={() => {
+                setSessionType(p.name);
+                setHours(p.work);
+                setMinutes(0);
+                setTimeLeft(p.work * 60);
+              }}
+              whileHover={{ y: -2, transition: { duration: 0.2 }}}
+              className={`px-4 py-2 rounded-xl border border-border bg-${sessionType === p.name ? 'primary' : 'background'} text-${sessionType === p.name ? 'white' : 'primary'} text-sm font-medium transition-all duration-150`}
+            >
+              {p.name}
+            </motion.button>
+          ))}
+        </div>
+
+        {/* Focus/Break Toggle */}
+        <div className="mb-4">
+          <div className="flex items-center justify-between text-sm text-secondary mb-2">
+            <span>Mode</span>
+            <span>{state === 'running' ? 'Break' : 'Focus'}</span>
+          </div>
+          <button
+            onClick={pauseTimer}
+            className={`w-full px-4 py-3 rounded-xl border border-border text-primary font-medium hover:bg-primaryLight transition-all ${state === 'running' ? 'bg-primaryLight text-primary' : ''}`}
+          >
+            {state === 'running' ? 'Pause' : 'Resume'}
+          </button>
+        </div>
+
+        {/* Circular Progress Ring */}
+        <div className="relative w-64 md:w-72 md:h-64 md:mx-auto mb-4">
+          <div className="absolute inset-0 rounded-full border-4 border-border" />
+          {state === 'running' && (
+            <motion.div
+              className="absolute inset-0 rounded-full border-4 border-primary"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
+            />
+          )}
+          <motion.h2
+            className="text-4xl md:text-5xl font-mono font-bold text-navy"
+            key={timeLeft}
+          >
+            {formatTime(timeLeft)}
+          </motion.h2>
+        </div>
+
+        {/* XP Pill */}
+        {state !== 'idle' && (
+          <div className="bg-primaryLight text-primary px-4 py-3 rounded-xl text-center text-sm mt-3">
+            <span className="font-medium">+2 XP on finish</span>
+          </div>
+        )}
+      </div>
+
+      {/* Right: Session Setup + Progress Card Column */}
+      <div className="grid md:grid-cols-2 gap-6">
+        {/* Session Setup Card */}
+        <motion.div
+          whileHover={{ y: -2, boxShadow: 'card-hover' }}
+          className="bg-white rounded-card border border-border shadow-sm p-5"
+        >
+          <h3 className="text-lg font-semibold text-navy mb-4">Session Setup</h3>
+          
+          {/* Presets */}
+          <div className="mb-4">
+            <p className="text-sm font-medium text-secondary mb-2">Presets</p>
+            <div className="flex flex-wrap gap-1">
+              {presetOptions.map((p, i) => (
+                <motion.button
+                  key={i}
+                  onClick={() => {
+                    setSessionType(p.name);
+                    setHours(p.work);
+                    setMinutes(0);
+                    setTimeLeft(p.work * 60);
+                  }}
+                  whileHover={{ y: -2, transition: { duration: 0.2 }}}
+                  className={`px-3 py-1.5 rounded-xl border border-border text-xs font-medium transition-all ${
+                    sessionType === p.name ? 'bg-primaryLight text-primary' : 'text-secondary'
+                  }`}
+                >
+                  {p.work > 60 ? `${p.work/60}h ${p.work%60}m` : `${p.work}m`}
+                </motion.button>
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-text-secondary mb-1">Hours (0-12)</label>
-              <input type="number" min="0" max="12" className="w-full bg-background border border-border rounded-xl px-4 py-3 text-center text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" value={hours} onChange={(e) => updateDuration(parseInt(e.target.value) || 0, minutes)} />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-text-secondary mb-1">Minutes (0-59)</label>
-              <input type="number" min="0" max="59" className="w-full bg-background border border-border rounded-xl px-4 py-3 text-center text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" value={minutes} onChange={(e) => updateDuration(hours, parseInt(e.target.value) || 0)} />
+
+          {/* -/+ Steppers */}
+          <div className="mt-4">
+            <p className="text-sm font-medium text-secondary mb-2">Focus Time</p>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => updateDuration(hours - 1, minutes)}
+                className="w-10 h-10 rounded-xl border border-border bg-background text-secondary flex items-center justify-center hover:bg-primaryLight transition-all"
+              >
+                -
+              </button>
+              <span className="min-w-[40px] text-center text-navy font-medium">
+                {hours}h {minutes > 0 ? `${minutes}m` : ''}
+              </span>
+              <button
+                onClick={() => updateDuration(hours + 1, minutes)}
+                className="w-10 h-10 rounded-xl border border-border bg-background text-secondary flex items-center justify-center hover:bg-primaryLight transition-all"
+              >
+                +
+              </button>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* Timer Display */}
-      <div className="relative w-72 h-72 flex items-center justify-center mb-10">
-        <div className="absolute inset-0 rounded-full border-4 border-border" />
-        {state === 'running' && <motion.div className="absolute inset-0 rounded-full border-4 border-primary" animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: "linear" }} />}
-        <motion.h2 className="text-7xl font-mono font-bold text-text-primary" key={timeLeft}>
-          {formatTime(timeLeft)}
-        </motion.h2>
-      </div>
+          {/* Break Time */}
+          <div className="mt-4">
+            <p className="text-sm font-medium text-secondary mb-2">Break Time</p>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => updateDuration(0, minutes > 5 ? minutes - 5 : 5)}
+                className="w-10 h-10 rounded-xl border border-border bg-background text-secondary flex items-center justify-center hover:bg-primaryLight transition-all"
+              >
+                -
+              </button>
+              <span className="min-w-[40px] text-center text-navy font-medium">{minutes}m</span>
+              <button
+                onClick={() => updateDuration(0, minutes + 5)}
+                className="w-10 h-10 rounded-xl border border-border bg-background text-secondary flex items-center justify-center hover:bg-primaryLight transition-all"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </motion.div>
 
-      {/* Controls */}
-      <div className="flex gap-4">
-        {state !== 'running' ? (
-          <button onClick={startTimer} className="w-16 h-16 rounded-full bg-primary text-white flex items-center justify-center shadow-lg hover:bg-primary/90 transition-colors">
-            <Play size={28} className="ml-1" />
-          </button>
-        ) : (
-          <button onClick={pauseTimer} className="w-16 h-16 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-lg hover:bg-amber-400 transition-colors">
-            <Pause size={28} />
-          </button>
-        )}
-        <button onClick={stopTimer} className="w-16 h-16 rounded-full bg-red-500 text-white flex items-center justify-center shadow-lg hover:bg-red-400 transition-colors">
-          <Square size={24} />
-        </button>
-        <button onClick={stopTimer} className="w-16 h-16 rounded-full bg-slate-200 text-text-secondary flex items-center justify-center hover:bg-slate-300 transition-colors">
-          <RotateCcw size={24} />
-        </button>
+        {/* Progress Card */}
+        <motion.div
+          whileHover={{ y: -2, boxShadow: 'card-hover' }}
+          className="bg-white rounded-card border border-border shadow-sm p-5"
+        >
+          <h3 className="text-lg font-semibold text-navy mb-3">Progress</h3>
+          
+          <div className="grid grid-cols-2 gap-3 text-xs text-secondary">
+            <div>
+              <p>Sessions today</p>
+              <p className="font-medium text-navy">{Math.floor(Math.random() * 5) + 1}</p>
+            </div>
+            <div>
+              <p>All-time minutes</p>
+              <p className="font-medium text-navy">{Math.floor(Math.random() * 5000) + 500}</p>
+            </div>
+          </div>
+
+          <div className="mt-3 pt-3 border-t border-border">
+            <p className="text-xs font-medium text-secondary">XP Rule</p>
+            <p className="text-primary font-medium">10 coins per level up · +2 XP per focus session</p>
+          </div>
+        </motion.div>
       </div>
     </div>
   );

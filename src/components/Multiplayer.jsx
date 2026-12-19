@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { Users, Trophy, User, Save, Check, AlertCircle, Activity } from 'lucide-react';
+import { Users, Trophy, User, Save, Check, AlertCircle, Activity, TrendingUp, Medal, MapPin } from 'lucide-react';
 
 export default function Multiplayer({ userState, currentStatus }) {
   const [usernameInput, setUsernameInput] = useState(localStorage.getItem('studyRPG_username') || '');
@@ -57,10 +57,10 @@ export default function Multiplayer({ userState, currentStatus }) {
     if (!isSupabaseConfigured) return;
     const username = localStorage.getItem('studyRPG_username');
     if (username) {
-        supabase.from('profiles').upsert({ 
-            username, level: userState.level, xp: userState.xp, 
-            streak: userState.streak, coins: userState.coins, updated_at: new Date().toISOString()
-        }, { onConflict: 'username' }).then();
+      supabase.from('profiles').upsert({
+        username, level: userState.level, xp: userState.xp,
+        streak: userState.streak, coins: userState.coins, updated_at: new Date().toISOString()
+      }, { onConflict: 'username' }).then();
     }
   }, [userState]);
 
@@ -74,82 +74,168 @@ export default function Multiplayer({ userState, currentStatus }) {
     setTimeout(() => setSaveStatus(null), 3000);
   };
 
+  const StatusBadge = ({ status }) => {
+    const colors = {
+      'Focusing': 'bg-blue-100 text-blue-800',
+      'In Multiplayer': 'bg-blue-100 text-blue-800',
+      'Idle': 'bg-gray-100 text-gray-600'
+    };
+    return <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${colors[status] || colors.Idle}`}>{status}</span>;
+  };
+
+  const RankCard = ({ rank, username, level, xp, isOnline }) => {
+    const rankColors = ['#FBBf24', '#E5E7EB', '#CBD5E1'];
+    const rankNames = ['#1', '#2', '#3'];
+    const rankColor = rankColors[rank - 1] || '#6B7280';
+    return (
+      <motion.div
+        className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 mb-2"
+        whileHover={{ y: -2, transition: { duration: 0.2 }}}
+      >
+        <div className="flex items-center justify-between">
+          <div className={`w-8 h-8 rounded-full bg-${rankColor === '#FBBf24' ? '#FBBf24' : rankColor === '#E5E7EB' ? '#E5E7EB' : '#CBD5E1'} text-white flex items-center justify-center font-bold text-sm ${isOnline ? 'ring-2 ring-primary/20' : ''}`}>
+            {rank}
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center font-medium text-xs">
+              {username.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <p className="font-medium text-navy">{username}</p>
+              <p className="text-xs text-gray-500">Lv {level}</p>
+            </div>
+          </div>
+          <div className="text-right">
+            <p className="font-semibold text-primary">{xp.toLocaleString()} XP</p>
+            <StatusBadge status={isOnline ? 'Focusing' : 'Idle'} />
+          </div>
+        </div>
+      </motion.div>
+    );
+  };
+
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
-      <div className="bg-card p-6 rounded-2xl border border-border shadow-sm">
-        <h3 className="text-lg font-semibold text-text-primary mb-4 flex items-center gap-2">
-            <User size={20} className="text-primary" /> Player Identity
-        </h3>
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="space-y-6"
+    >
+      {/* Identity Card */}
+      <motion.div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-lg font-semibold text-navy flex items-center gap-2">
+            <User className="w-5 h-5 text-primary" /> Player Identity
+          </h3>
+          {localStorage.getItem('studyRPG_username') && (
+            <StatusBadge status={currentStatus} />
+          )}
+        </div>
         <form onSubmit={saveUsername} className="flex flex-col sm:flex-row gap-3">
-          <input 
-            className="flex-1 bg-background border border-border rounded-xl px-4 py-3 text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+          <input
+            className="flex-1 bg-white border border-gray-200 rounded-xl px-4 py-3 text-navy placeholder-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             placeholder="Enter your username..."
             value={usernameInput}
             onChange={(e) => setUsernameInput(e.target.value)}
           />
-          <button type="submit" className="px-6 py-3 bg-primary text-white rounded-xl font-semibold hover:bg-primary/90 transition-colors flex items-center gap-2 justify-center shadow-sm">
+          <button type="submit" className="px-6 py-3 bg-primary text-white rounded-xl font-semibold hover:bg-blue-800 transition-colors flex items-center justify-center gap-2 shadow-sm">
             <Save size={20} /> Save Username
           </button>
         </form>
         {saveStatus && (
-          <p className="mt-3 text-sm font-medium text-emerald-600 flex items-center gap-1">
+          <p className="mt-2 text-sm font-medium text-green-600 flex items-center gap-1">
             <Check size={16} /> {saveStatus.message}
           </p>
         )}
-      </div>
+      </motion.div>
 
+      {/* Leaderboard Section */}
       {!isSupabaseConfigured ? (
-        <div className="bg-card p-8 rounded-2xl border border-red-200 text-red-600 text-center">
-            Supabase not configured. Add credentials to <code>.env.local</code> to enable multiplayer features.
+        <div className="bg-white rounded-xl border border-yellow-200 text-yellow-600 p-8">
+          <AlertCircle className="w-12 h-12 mx-auto mb-3" />
+          <p className="font-medium text-navy">Supabase Not Configured</p>
+          <p className="text-sm mt-1">Add credentials to <code className="bg-gray-100 px-1.5 py-0.5 rounded">.env.local</code> to enable multiplayer features.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Leaderboard */}
-            <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
-                <div className="p-5 border-b border-border flex items-center gap-2">
-                    <div className="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center"><Trophy size={20} className="text-amber-600" /></div>
-                    <h3 className="text-lg font-semibold text-text-primary">Leaderboard</h3>
-                </div>
-                <ul className="divide-y divide-border">
-                    {leaderboard.map((p, i) => (
-                        <li key={p.id} className="p-4 flex items-center justify-between hover:bg-background/50 transition-colors">
-                            <div className="flex items-center gap-3">
-                                <span className="w-8 h-8 bg-primary-light text-primary rounded-xl flex items-center justify-center font-bold text-sm">{i+1}</span>
-                                <span className="font-medium text-text-primary">{p.username}</span>
-                            </div>
-                            <div className="text-right">
-                                <p className="font-semibold text-text-primary">Lv {p.level}</p>
-                                <p className="text-xs text-text-secondary">{p.xp.toLocaleString()} XP</p>
-                            </div>
-                        </li>
-                    ))}
-                    {leaderboard.length === 0 && <li className="p-12 text-center text-text-secondary">No players yet.</li>}
-                </ul>
+        <motion.div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Leaderboard */}
+          <motion.div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center"><Trophy size={18} /></div>
+                <h3 className="font-semibold text-navy">Leaderboard</h3>
+              </div>
+              <span className="text-xs text-gray-500">{leaderboard.length} players</span>
             </div>
 
-            {/* Online Users */}
-            <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
-                <div className="p-5 border-b border-border flex items-center gap-2">
-                    <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center"><Users size={20} className="text-emerald-600" /></div>
-                    <h3 className="text-lg font-semibold text-text-primary">Online Now</h3>
-                </div>
-                <ul className="divide-y divide-border">
-                    {onlineUsers.map((u, i) => (
-                        <li key={i} className="p-4 flex items-center justify-between hover:bg-background/50 transition-colors">
-                            <div className="flex items-center gap-3">
-                                <div className="w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-card" />
-                                <span className="font-medium text-text-primary">{u.username}</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-sm">
-                                <span className="bg-emerald-50 text-emerald-600 px-2 py-1 rounded-full">{u.status}</span>
-                                <span className="text-text-secondary">Lv {u.level}</span>
-                            </div>
-                        </li>
-                    ))}
-                    {onlineUsers.length === 0 && <li className="p-12 text-center text-text-secondary">No players online.</li>}
-                </ul>
+            <ul className="divide-y divide-gray-200">
+              {/* Top 3 Podium */}
+              {leaderboard.slice(0, 3).map((p, i) => (
+                <RankCard
+                  key={p.id}
+                  rank={i + 1}
+                  username={p.username}
+                  level={p.level}
+                  xp={p.xp}
+                  isOnline={onlineUsers.some(u => u.username === p.username)}
+                />
+              ))}
+
+              {/* Rest of Leaderboard */}
+              {leaderboard.length > 3 && (
+                <li className="p-4 bg-gray-50">
+                  <p className="text-sm text-gray-500">+{leaderboard.length - 3} more players</p>
+                </li>
+              )}
+
+              {/* Empty state */}
+              {leaderboard.length === 0 && (
+                <li className="p-8 text-center">
+                  <Users className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+                  <h4 className="font-medium text-navy mb-1">No players yet</h4>
+                  <p className="text-sm text-gray-500">Be the first to join the leaderboard!</p>
+                </li>
+              )}
+            </ul>
+          </motion.div>
+
+          {/* Online Now */}
+          <motion.div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center"><Users size={18} /></div>
+                <h3 className="font-semibold text-navy">Online Now</h3>
+              </div>
+              <span className="text-xs text-gray-500">{onlineUsers.length} active</span>
             </div>
-        </div>
+
+            <ul className="divide-y divide-gray-200 max-h-80 overflow-y-auto">
+              {onlineUsers.map((u, i) => (
+                <li key={i} className="p-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
+                  <div className="flex items-center gap-3">
+                    <div className="relative">
+                      <div className="w-6 h-6 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-medium">
+                        {u.username.charAt(0).toUpperCase()}
+                      </div>
+                      <span className="absolute bottom-0 right-0 w-1.5 h-1.5 bg-green-500 rounded-full border-2 border-white" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-navy">{u.username}</p>
+                      <p className="text-xs text-gray-500">Level {u.level}</p>
+                    </div>
+                  </div>
+                  <StatusBadge status={u.status} />
+                </li>
+              ))}
+              {onlineUsers.length === 0 && (
+                <li className="p-8 text-center">
+                  <Activity className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+                  <h4 className="font-medium text-navy mb-1">No one online</h4>
+                  <p className="text-sm text-gray-500">Invite friends to study together!</p>
+                </li>
+              )}
+            </ul>
+          </motion.div>
+        </motion.div>
       )}
     </motion.div>
   );

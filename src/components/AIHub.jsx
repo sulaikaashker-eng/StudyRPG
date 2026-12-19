@@ -1,55 +1,88 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Bot, ArrowLeft, Sparkles, BookOpen, FileText } from 'lucide-react';
+import { Bot, ArrowLeft, Sparkles, BookOpen, FileText, ArrowRight } from 'lucide-react';
+
+const agentDetails = {
+  planner: {
+    name: 'Planner Agent',
+    desc: 'Create structured study schedules, daily plans, and topic breakdowns tailored to your curriculum.',
+    icon: Sparkles,
+    tint: 'bg-primaryLight text-primary',
+    badge: 'Study Plan',
+    badgeColor: 'bg-primaryLight text-primary',
+  },
+  quiz: {
+    name: 'Quiz Agent',
+    desc: 'Generate recall questions, MCQs, and interactive quizzes with instant feedback and explanations.',
+    icon: BookOpen,
+    tint: 'bg-successLight text-success',
+    badge: 'Practice',
+    badgeColor: 'bg-successLight text-success',
+  },
+  exam: {
+    name: 'Exam Agent',
+    desc: 'Get exam-style questions, revision notes, and preparation tips for board & competitive exams.',
+    icon: FileText,
+    tint: 'bg-infoLight text-info',
+    badge: 'Board Prep',
+    badgeColor: 'bg-infoLight text-info',
+  },
+};
+
+// Helper to render chemical formulas and subscripts cleanly
+const renderMath = (text) => {
+  if (!text) return '';
+  // Replace $C_3$ / $CO_2$ patterns with span elements
+  return text.replace(/\$([A-Za-z0-9_]+)_([A-Za-z0-9]+)\$/g, (match, element, subscript) => {
+    return `<span class="relative inline-block"><span class="block">${element}</span><span class="absolute bottom--0.5 left:0 text-xs text-muted">${subscript}</span></span>`;
+  });
+};
 
 export default function AIHub() {
   const [activeAgent, setActiveAgent] = useState(null);
   
   const [agentStates, setAgentStates] = useState({
     planner: { messages: [], input: '', loading: false },
-    quiz:    { messages: [], input: '', loading: false },
-    exam:    { messages: [], input: '', loading: false }
+    quiz: { messages: [], input: '', loading: false },
+    exam: { messages: [], input: '', loading: false }
   });
 
-  const agents = [
-    { id: 'planner', name: 'Planner Agent', desc: 'Create structured study schedules, daily plans, and topic breakdowns.', icon: Sparkles, tint: 'bg-purple-100 text-purple-600' },
-    { id: 'quiz', name: 'Quiz Agent', desc: 'Generate recall questions, MCQs, and interactive quizzes.', icon: BookOpen, tint: 'bg-emerald-100 text-emerald-600' },
-    { id: 'exam', name: 'Exam Agent', desc: 'Get exam-style questions, revision notes, and preparation tips.', icon: FileText, tint: 'bg-blue-100 text-blue-600' },
-  ];
+  const agents = ['planner', 'quiz', 'exam'];
 
-  const currentState = activeAgent ? agentStates[activeAgent.id] : { messages: [], input: '', loading: false };
+  const currentState = activeAgent ? agentStates[activeAgent] : { messages: [], input: '', loading: false };
+  const agentInfo = activeAgent ? agentDetails[activeAgent] : null;
 
   const handleInputChange = (e) => {
     if (!activeAgent) return;
     setAgentStates(prev => ({
       ...prev,
-      [activeAgent.id]: { ...prev[activeAgent.id], input: e.target.value }
+      [activeAgent]: { ...prev[activeAgent], input: e.target.value }
     }));
   };
 
-  // Simple Markdown renderer for basic formatting
   const renderContent = (text) => {
     if (!text) return <span />;
-    // Split by lines, handle basic markdown
     const lines = text.split('\n');
     return (
-      <div className="prose prose-slate max-w-none text-text-secondary">
+      <div className="prose prose-slate max-w-none">
         {lines.map((line, i) => {
           const trimmed = line.trim();
-          if (trimmed.startsWith('### ')) return <h3 key={i} className="text-lg font-bold text-text-primary mt-4 mb-2">{trimmed.slice(4)}</h3>;
-          if (trimmed.startsWith('## ')) return <h2 key={i} className="text-xl font-bold text-text-primary mt-4 mb-2">{trimmed.slice(3)}</h2>;
-          if (trimmed.startsWith('# ')) return <h1 key={i} className="text-2xl font-bold text-text-primary mt-4 mb-2">{trimmed.slice(2)}</h1>;
+          if (trimmed.startsWith('### ')) return <h3 key={i} className="text-lg font-bold text-navy mt-4 mb-2">{trimmed.slice(4)}</h3>;
+          if (trimmed.startsWith('## ')) return <h2 key={i} className="text-xl font-bold text-navy mt-4 mb-2">{trimmed.slice(3)}</h2>;
+          if (trimmed.startsWith('# ')) return <h1 key={i} className="text-2xl font-bold text-navy mt-4 mb-2">{trimmed.slice(2)}</h1>;
           if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) return <li key={i} className="ml-6 list-disc my-1">{renderInline(trimmed.slice(2))}</li>;
           if (trimmed.match(/^\d+\. /)) return <li key={i} className="ml-6 list-decimal my-1">{renderInline(trimmed.replace(/^\d+\.\s/, ''))}</li>;
           if (trimmed === '') return <div key={i} className="h-4" />;
-          return <p key={i} className="my-2">{renderInline(line)}</p>;
+          
+          // Render with math support
+          const processed = renderMath(trimmed);
+          return <p key={i} className="my-2" dangerouslySetInnerHTML={{ __html: processed }} />;
         })}
       </div>
     );
   };
 
   const renderInline = (text) => {
-    // Handle **bold** and *italic*
     const parts = text.split(/(\*\*.*?\*\*|\*.*?\*)/);
     return parts.map((part, i) => {
       if (part.startsWith('**') && part.endsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>;
@@ -60,7 +93,7 @@ export default function AIHub() {
 
   const sendMessage = async () => {
     if (!activeAgent) return;
-    const agentId = activeAgent.id;
+    const agentId = activeAgent;
     const userMessage = agentStates[agentId].input.trim();
     if (!userMessage) return;
 
@@ -93,65 +126,136 @@ export default function AIHub() {
     }
   };
 
+  const AgentSelectionCard = ({ agent, isSelected }) => {
+    const info = agentDetails[agent];
+    return (
+      <motion.button
+        key={agent}
+        whileHover={{ y: -4, boxShadow: 'card-hover' }}
+        onClick={() => setActiveAgent(agent)}
+        className={`relative bg-white rounded-card border border-border shadow-sm flex flex-col h-full transition-all ${
+          isSelected ? 'border-primary ring-2 ring-primary/20' : ''
+        }`}
+      >
+        {isSelected && <div className="absolute inset-0 bg-primary/5 rounded-card pointer-events-none" />}
+        <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${info.tint} mb-4`}>
+          <info.icon size={26} />
+        </div>
+        <div className="flex items-center gap-2 mb-2">
+          <h3 className="text-lg font-bold text-navy">{info.name}</h3>
+          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${info.badgeColor}`}>{info.badge}</span>
+        </div>
+        <p className="text-secondary text-sm leading-relaxed flex-1 mb-4">{info.desc}</p>
+        <div className="flex items-center justify-between pt-3 border-t border-border">
+          <span className="text-sm font-medium text-primary flex items-center gap-1">
+            Open Agent <ArrowRight size={14} />
+          </span>
+        </div>
+      </motion.button>
+    );
+  };
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {!activeAgent ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {agents.map(agent => (
-            <motion.button 
-              key={agent.id} 
-              whileHover={{ y: -4, boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)' }} 
-              onClick={() => setActiveAgent(agent)}
-              className="bg-card p-7 rounded-2xl border border-border text-left hover:border-primary/50 transition-all"
-            >
-              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${agent.tint} mb-4`}>
-                <agent.icon size={28} />
-              </div>
-              <h3 className="text-xl font-bold text-text-primary mb-2">{agent.name}</h3>
-              <p className="text-text-secondary text-sm leading-relaxed">{agent.desc}</p>
-            </motion.button>
-          ))}
+        <div>
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-navy">AI Study Hub</h2>
+            <p className="text-secondary mt-1">Choose an agent to get personalized study assistance</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {agents.map(agent => (
+              <AgentSelectionCard agent={agent} isSelected={false} />
+            ))}
+          </div>
         </div>
       ) : (
-        <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden flex flex-col h-[70vh]">
-          <div className="p-4 border-b border-border flex justify-between items-center">
-            <button onClick={() => setActiveAgent(null)} className="text-text-secondary hover:text-text-primary flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-background">
-              <ArrowLeft size={16} /> Back
+        <div className="bg-white rounded-card border border-border shadow-sm overflow-hidden flex flex-col h-[85vh]">
+          {/* Left Sidebar */}
+          <div className="w-64 border-r border-border border-border flex flex-col pt-4">
+            <button onClick={() => setActiveAgent(null)} className="mb-4 text-secondary hover:text-primary flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-primaryLight transition-colors">
+              <ArrowLeft size={18} /> Back
+              <span className="font-medium">Back to Agents</span>
             </button>
-            <h3 className="text-xl font-bold text-text-primary">{activeAgent.name}</h3>
-            <div className="w-20" />
+            
+            <div className="mb-4">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center {agentInfo.tint} mb-3">
+                <agentInfo.icon size={28} />
+              </div>
+              <h3 className="text-xl font-bold text-navy">{agentInfo.name}</h3>
+              <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${agentInfo.badgeColor}`}>{agentInfo.badge}</span>
+            </div>
+            
+            <p className="text-secondary text-sm leading-relaxed mb-4">{agentInfo.desc}</p>
+            
+            <div className="mb-4">
+              <h4 className="text-sm font-medium text-primary mb-2">TRY ASKING</h4>
+              <div className="flex flex-wrap gap-2">
+                <button className="px-3 py-1.5 rounded-xl border border-border bg-primaryLight text-primary text-xs font-medium hover:bg-primary/10 transition-all">
+                  Create a study schedule for CBSE Chemistry
+                </button>
+                <button className="px-3 py-1.5 rounded-xl border border-border bg-primaryLight text-primary text-xs font-medium hover:bg-primary/10 transition-all">
+                  Generate 5 MCQ questions from Chapter 3
+                </button>
+                <button className="px-3 py-1.5 rounded-xl border border-border bg-primaryLight text-primary text-xs font-medium hover:bg-primary/10 transition-all">
+                  Explain chemical bonding concepts
+                </button>
+              </div>
+            </div>
           </div>
-          
-          <div className="flex-1 overflow-y-auto p-5 space-y-4">
+
+          {/* Main Panel */}
+          <div className="flex-1 overflow-y-auto p-6 flex-1">
+            {/* Header */}
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-xl font-bold text-navy">{agentInfo.name}</h3>
+                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${agentInfo.badgeColor}`}>{agentInfo.badge}</span>
+              </div>
+              <button className="text-secondary hover:text-primary text-sm">Clear chat</button>
+            </div>
+
+            {/* Messages */}
             {currentState.messages.map((msg, i) => (
-              <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[85%] ${msg.role === 'user' ? 'bg-primary text-white rounded-2xl rounded-br-none' : 'bg-background text-text-primary rounded-2xl rounded-bl-none border border-border'}`}>
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} mb-4`}
+              >
+                <div className={`max-w-[85%] ${msg.role === 'user' ? 'bg-primary text-white rounded-2xl rounded-br-none' : 'bg-background text-navy rounded-2xl rounded-bl-none border border-border'}`}>
                   <div className="p-4">
-                    {msg.role === 'assistant' ? renderContent(msg.content) : <p className="whitespace-pre-wrap">{msg.content}</p>}
+                    {msg.role === 'assistant' ? (
+                      <div dangerouslySetInnerHTML={{ __html: renderContent(msg.content) }} />
+                    ) : (
+                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                    )}
                   </div>
                 </div>
               </motion.div>
             ))}
+
             {currentState.loading && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex justify-start">
-                <div className="bg-background p-4 rounded-2xl rounded-bl-none border border-border animate-pulse text-text-secondary">Thinking...</div>
+                <div className="bg-background p-4 rounded-2xl rounded-bl-none border border-border animate-pulse text-secondary">Thinking...</div>
               </motion.div>
             )}
           </div>
-          
+
+          {/* Input Bar */}
           <div className="p-4 border-t border-border bg-background/50">
             <div className="flex gap-3">
-              <textarea 
-                className="flex-1 bg-white border border-border rounded-xl px-4 py-3 resize-none h-20 text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              <textarea
+                className="flex-1 bg-white border border-border rounded-xl px-4 py-3 resize-none h-20 text-primary placeholder-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 value={currentState.input}
                 onChange={handleInputChange}
                 placeholder="Ask a question..."
-                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }}}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
               />
-              <button 
-                onClick={sendMessage} 
+              <button
+                onClick={sendMessage}
                 disabled={currentState.loading || !currentState.input.trim()}
-                className="bg-primary px-6 py-3 rounded-xl font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed self-end whitespace-nowrap"
+                className="bg-primary px-6 py-3 rounded-xl font-semibold hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed self-end whitespace-nowrap"
               >
                 {currentState.loading ? 'Sending...' : 'Send'}
               </button>
