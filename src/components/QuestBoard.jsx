@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, Plus, Circle, Award, Clock, BookOpen, Dumbbell, Brain, Trophy } from 'lucide-react';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 const categoryOptions = [
   { id: 'daily', label: 'Daily', color: 'bg-primaryLight text-primary', icon: Clock },
@@ -22,6 +23,8 @@ export default function QuestBoard({ userState, onUpdate }) {
   const [taskTitle, setTaskTitle] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('daily');
   const [filter, setFilter] = useState('all');
+  const [editingQuestId, setEditingQuestId] = useState(null);
+  const [editingFields, setEditingFields] = useState({ title: '', category: 'daily' });
 
   const addTask = () => {
     if (!taskTitle.trim()) return;
@@ -47,6 +50,50 @@ export default function QuestBoard({ userState, onUpdate }) {
 
   const pendingTasks = (userState.tasks || []).filter(t => !t.completed && (filter === 'all' || t.category === filter));
   const completedTasks = (userState.tasks || []).filter(t => t.completed);
+
+  const handleUpdateQuest = (id, updatedFields) => {
+    // Trim title and prevent saving empty
+    if (updatedFields.title && updatedFields.title.trim()) {
+      const trimmedTitle = updatedFields.title.trim();
+      const updatedTasks = userState.tasks.map(t => t.id === id ? { ...t, title: trimmedTitle } : t);
+      onUpdate({ ...userState, tasks: updatedTasks });
+      
+      // Supabase sync if configured
+      if (typeof supabase !== 'undefined' && isSupabaseConfigured) {
+        supabase.from('quests').update({ title: trimmedTitle, category: updatedFields.category }).eq('id', id).then(() => {
+          // Optimistic update already applied above
+        }).catch((err) => {
+          console.error('Supabase update error:', err);
+          // Revert optimistic update on failure
+          onUpdate({ ...userState, tasks: userState.tasks });
+        });
+      }
+    } else {
+      // Show alert for empty title - revert
+      onUpdate({ ...userState, tasks: userState.tasks });
+    }
+    setEditingQuestId(null);
+    setEditingFields({ title: '', category: 'daily' });
+  };
+
+  const handleDeleteQuest = (id) => {
+    if (!window.confirm('Delete this quest?')) return;
+    const updatedTasks = userState.tasks.filter(t => t.id !== id);
+    onUpdate({ ...userState, tasks: updatedTasks });
+    
+    // Supabase sync if configured
+    if (typeof supabase !== 'undefined' && isSupabaseConfigured) {
+      supabase.from('quests').delete().eq('id', id).then(() => {
+        // Optimistic update already applied above
+      }).catch((err) => {
+        console.error('Supabase delete error:', err);
+        // Revert optimistic update on failure
+        onUpdate({ ...userState, tasks: userState.tasks });
+      });
+    }
+    setEditingQuestId(null);
+    setEditingFields({ title: '', category: 'daily' });
+  };
 
   const CategoryBadge = ({ category }) => {
     const cat = categoryOptions.find(c => c.id === category) || categoryOptions[0];
@@ -162,31 +209,81 @@ export default function QuestBoard({ userState, onUpdate }) {
               {pendingTasks.map(task => {
                 const Icon = categoryIcons[task.category] || Circle;
                 const cat = categoryOptions.find(c => c.id === task.category) || categoryOptions[0];
+                const isEditing = editingQuestId === task.id;
+                
                 return (
                   <motion.li
                     key={task.id}
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20 }}
-                    className="p-4 hover:bg-blue-50 transition-colors flex items-center justify-between gap-4"
+                    className={`p-4 border transition-colors ${
+                      isEditing ? 'border-blue-500 bg-blue-50' : 'hover:bg-blue-50'
+                    } flex items-center justify-between gap-4`}
                   >
-                    <div className="flex items-center gap-4 flex-1 min-w-0">
-                      <button
-                        onClick={() => completeTask(task.id)}
-                        className="w-10 h-10 rounded-xl border-2 border-primary bg-primary/5 text-primary flex items-center justify-center hover:bg-primary hover:text-white transition-all flex-shrink-0"
-                        aria-label="Complete quest"
-                      >
-                        <CheckCircle2 size={20} />
-                      </button>
-                      <div className="min-w-0">
-                        <p className="font-medium text-navy truncate">{task.title}</p>
-                        <div className="flex items-center gap-2 mt-1">
-                          <CategoryBadge category={task.category} />
-                          <span className="text-xs text-gray-500">+10 XP</span>
+                    {isEditing ? (
+                      <div className="flex items-center gap-4 flex-1 min-w-0">
+                        <input
+                          value={editingFields.title}
+                          onChange={(e) => setEditingFields({ ...editingFields, title: e.target.value }) }
+                          className="flex-1 bg-white border border-border rounded-xl px-3 py-2 text-navy placeholder-secondary dark:border-slate-800 dark:bg-slate-900 dark:text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                          placeholder={task.title}
+                        />
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => handleUpdateQuest(task.id, editingFields)}
+                            className="px-3 py-1 bg-primary text-white rounded text-sm font-medium hover:bg-blue-800 transition-colors"
+                            type="button"
+                          >
+                            Save
+                          </button>
+                          <button
+                            onClick={() => setEditingQuestId(null)}
+                            className="px-3 py-1 bg-gray-200 text-slate-800 rounded text-sm font-medium hover:bg-gray-300 transition-colors"
+                            type="button"
+                          >
+                            Cancel
+                          </button>
                         </div>
                       </div>
+                    ) : (
+                      <div className="flex items-center gap-4 flex-1 min-w-0">
+                        <button
+                          onClick={() => completeTask(task.id)}
+                          className="w-10 h-10 rounded-xl border-2 border-primary bg-primary/5 text-primary flex items-center justify-center hover:bg-primary hover:text-white transition-all flex-shrink-0"
+                          aria-label="Complete quest"
+                        >
+                          <CheckCircle2 size={20} />
+                        </button>
+                        <div className="min-w-0">
+                          <p className="font-medium text-navy truncate">{task.title}</p>
+                          <div className="flex items-center gap-2 mt-1">
+                            <CategoryBadge category={task.category} />
+                            <span className="text-xs text-gray-500">+10 XP</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2">
+                      <Award className="text-warning" size={20} />
+                      {isEditing ? (
+                        <button
+                          onClick={() => handleDeleteQuest(task.id)}
+                          className="text-destructive text-xs font-medium hover:text-red-600 transition-colors"
+                          type="button"
+                        >
+                          Delete
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => setEditingQuestId(task.id)}
+                          className="text-primary text-xs font-medium hover:text-blue-700 transition-colors"
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                      )}
                     </div>
-                    <Award className="text-warning" size={20} />
                   </motion.li>
                 );
               })}
