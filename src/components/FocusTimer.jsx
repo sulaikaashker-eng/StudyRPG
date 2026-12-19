@@ -87,44 +87,26 @@ export default function FocusTimer({ onComplete, setStatus }) {
           ))}
         </div>
 
-        {/* Focus/Break Toggle */}
+        {/* Focus/Break Toggle - keep only Mode row, remove duplicate Resume button */}
         <div className="mb-4">
           <div className="flex items-center justify-between text-sm text-secondary mb-2">
             <span>Mode</span>
             <span>{state === 'running' ? 'Break' : 'Focus'}</span>
           </div>
-          <button
-            onClick={pauseTimer}
-            className={['px-8 py-2.5 rounded-xl bg-slate-900 text-white font-medium hover:bg-slate-800 transition-all inline-flex items-center gap-2', state === 'running' && 'bg-primaryLight text-primary'].filter(Boolean).join(' ')}
-          >
-            <span>{state === 'running' ? 'Pause' : 'Resume'}</span>
-          </button>
         </div>
 
         {/* Circular Progress Ring Container */}
-        <div className="relative w-56 h-56 mx-auto flex items-center justify-center mb-4">
-          {/* Session Type Label - absolutely centered */}
-          <motion.h2
-            className="absolute inset-0 flex flex-col items-center justify-center text-4xl md:text-5xl font-mono font-bold text-navy"
-            key={timeLeft}
-          >
-            FOCUS SESSION
-          </motion.h2>
-          <motion.h2
-            className="absolute inset-0 flex flex-col items-center justify-center"
-            key={timeLeft}
-          >
-            {formatTime(timeLeft)}
-          </motion.h2>
-
-          {/* Focus/Break Toggle - absolutely centered below */}
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex">
-            <button
-              onClick={pauseTimer}
-              className={`px-8 py-2.5 rounded-xl bg-slate-900 text-white font-medium hover:bg-slate-800 transition-all inline-flex items-center gap-2 ${state === 'running' ? 'bg-primaryLight text-primary' : ''}`}
-            >
-              <span>{state === 'running' ? 'Pause' : 'Resume'}</span>
-            </button>
+        <div className="relative w-56 h-56 mx-auto flex items-center justify-center mb-6">
+          {/* Timer label and countdown inside the circle */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+            {/* FOCUS SESSION label - small uppercase */}
+            <span className="text-[10px] font-semibold tracking-wider uppercase text-slate-500 mb-2">
+              FOCUS SESSION
+            </span>
+            {/* Large timer - tabular nums */}
+            <span className="text-4xl sm:text-5xl font-bold tabular-nums text-navy">
+              {formatTime(timeLeft)}
+            </span>
           </div>
 
           {/* Circular Progress Ring */}
@@ -138,6 +120,24 @@ export default function FocusTimer({ onComplete, setStatus }) {
 
           {/* Center circle with empty ring background */}
           <div className="absolute inset-0 rounded-full border-4 border-border" />
+        </div>
+
+        {/* Buttons outside and below the circle */}
+        <div className="mt-6 flex items-center justify-center gap-3">
+          {/* Resume/Pause button - compact */}
+          <button
+            onClick={pauseTimer}
+            className="px-4 py-2 rounded-lg border border-border text-primary font-medium hover:bg-primaryLight transition-all"
+          >
+            {state === 'running' ? 'Pause' : 'Resume'}
+          </button>
+          {/* Reset button */}
+          <button
+            onClick={stopTimer}
+            className="px-4 py-2 rounded-lg border border-border text-secondary font-medium hover:bg-gray-100 transition-all"
+          >
+            Reset
+          </button>
         </div>
 
         {/* XP Pill */}
