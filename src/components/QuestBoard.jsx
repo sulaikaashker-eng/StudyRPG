@@ -58,18 +58,27 @@ export default function QuestBoard({ userState, onUpdate }) {
       const updatedTasks = userState.tasks.map(t => t.id === id ? { ...t, title: trimmedTitle } : t);
       onUpdate({ ...userState, tasks: updatedTasks });
       
-      // Supabase sync if configured
+      // Supabase sync if configured — only write fields that exist on the row
       if (typeof supabase !== 'undefined' && isSupabaseConfigured) {
-        supabase.from('quests').update({ title: trimmedTitle, category: updatedFields.category }).eq('id', id).then(() => {
-          // Optimistic update already applied above
+        const updatePayload = {};
+        if (trimmedTitle) updatePayload.title = trimmedTitle;
+        if (updatedFields.category) updatePayload.category = updatedFields.category;
+        
+        supabase.from('quests').update(updatePayload).eq('id', id).then(({ data, error }) => {
+          if (error) {
+            console.error('Supabase update error:', error);
+            // Revert optimistic update on failure
+            onUpdate({ ...userState, tasks: userState.tasks });
+            return;
+          }
+          // Success: data confirms the update; keep optimistic update
         }).catch((err) => {
-          console.error('Supabase update error:', err);
-          // Revert optimistic update on failure
+          console.error('Supabase update exception:', err);
           onUpdate({ ...userState, tasks: userState.tasks });
         });
       }
     } else {
-      // Show alert for empty title - revert
+      // Empty title — revert local state
       onUpdate({ ...userState, tasks: userState.tasks });
     }
     setEditingQuestId(null);
@@ -83,11 +92,16 @@ export default function QuestBoard({ userState, onUpdate }) {
     
     // Supabase sync if configured
     if (typeof supabase !== 'undefined' && isSupabaseConfigured) {
-      supabase.from('quests').delete().eq('id', id).then(() => {
-        // Optimistic update already applied above
+      supabase.from('quests').delete().eq('id', id).then(({ data, error }) => {
+        if (error) {
+          console.error('Supabase delete error:', error);
+          // Revert optimistic update on failure
+          onUpdate({ ...userState, tasks: userState.tasks });
+          return;
+        }
+        // Deletion confirmed on server; optimistic update already applied above
       }).catch((err) => {
-        console.error('Supabase delete error:', err);
-        // Revert optimistic update on failure
+        console.error('Supabase delete exception:', err);
         onUpdate({ ...userState, tasks: userState.tasks });
       });
     }
