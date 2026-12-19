@@ -28,7 +28,7 @@ export default async function handler(req, res) {
   try {
     // Using a current stable model
     const model = genAI.getGenerativeModel({ 
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         systemInstruction: systemInstructions[agent]
     });
 
