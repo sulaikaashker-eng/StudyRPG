@@ -170,9 +170,9 @@ export default function AIHub() {
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-card border border-border shadow-sm overflow-hidden flex flex-col h-[85vh]">
+        <div className="h-[calc(100vh-140px)] min-h-[560px] flex overflow-hidden rounded-2xl border border-slate-200 bg-white">
           {/* Left Sidebar */}
-          <div className="w-64 border-r border-border border-border flex flex-col pt-4">
+          <div className="w-72 shrink-0 overflow-y-auto border-r border-slate-200 p-5">
             <button onClick={() => setActiveAgent(null)} className="mb-4 text-secondary hover:text-primary flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-primaryLight transition-colors">
               <ArrowLeft size={18} /> Back
               <span className="font-medium">Back to Agents</span>
@@ -204,61 +204,65 @@ export default function AIHub() {
             </div>
           </div>
 
-          {/* Main Panel */}
-          <div className="flex-1 overflow-y-auto p-6 flex-1">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-4">
+          {/* Right chat pane */}
+          <div className="flex-1 flex flex-col min-h-0 min-w-0">
+            {/* Top header */}
+            <div className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white">
               <div>
                 <h3 className="text-xl font-bold text-navy">{agentInfo.name}</h3>
-                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${agentInfo.badgeColor}`}>{agentInfo.badge}</span>
               </div>
               <button className="text-secondary hover:text-primary text-sm">Clear chat</button>
             </div>
 
-            {/* Messages */}
-            {currentState.messages.map((msg, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} mb-4`}
-              >
-                <div className={`max-w-[85%] ${msg.role === 'user' ? 'bg-primary text-white rounded-2xl rounded-br-none' : 'bg-background text-navy rounded-2xl rounded-bl-none border border-border'}`}>
-                  <div className="p-4">
-                    {msg.role === 'assistant' ? (
-                      <div dangerouslySetInnerHTML={{ __html: renderContent(msg.content) }} />
-                    ) : (
-                      <p className="whitespace-pre-wrap">{msg.content}</p>
-                    )}
+            {/* Messages area */}
+            <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-4">
+              {currentState.messages.length === 0 && (
+                <div className="text-center text-gray-500 py-8">
+                  <div className="w-12 h-12 mx-auto mb-3 opacity-50">
+                    <BookOpen className="w-6 h-6 text-gray-300" />
                   </div>
+                  <p className="font-medium text-navy">No messages yet</p>
+                  <p className="text-xs text-gray-400">Start by asking a question</p>
                 </div>
-              </motion.div>
-            ))}
+              )}
+              {currentState.messages.map((msg, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} mb-4`}
+                >
+                  <div className={`max-w-[85%] ${msg.role === 'user' ? 'bg-primary text-white rounded-2xl rounded-br-none' : 'bg-background text-navy rounded-2xl rounded-bl-none border border-border'}`}>
+                    <div className="p-4">
+                      {msg.role === 'assistant' ? (
+                        <div dangerouslySetInnerHTML={{ __html: renderContent(msg.content) }} />
+                      ) : (
+                        <p className="whitespace-pre-wrap">{msg.content}</p>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
 
-            {currentState.loading && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex justify-start">
-                <div className="bg-background p-4 rounded-2xl rounded-bl-none border border-border animate-pulse text-secondary">Thinking...</div>
-              </motion.div>
-            )}
-          </div>
-
-          {/* Input Bar */}
-          <div className="p-4 border-t border-border bg-background/50">
-            <div className="flex gap-3">
-              <textarea
-                className="flex-1 bg-white border border-border rounded-xl px-4 py-3 resize-none h-20 text-primary placeholder-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                value={currentState.input}
-                onChange={handleInputChange}
-                placeholder="Ask a question..."
-                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
-              />
-              <button
-                onClick={sendMessage}
-                disabled={currentState.loading || !currentState.input.trim()}
-                className="bg-primary px-6 py-3 rounded-xl font-semibold hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed self-end whitespace-nowrap"
-              >
-                {currentState.loading ? 'Sending...' : 'Send'}
-              </button>
+            {/* Composer */}
+            <div className="shrink-0 border-t border-slate-200 p-4 bg-white">
+              <div className="flex gap-3">
+                <textarea
+                  className="flex-1 bg-white border border-border rounded-xl px-4 py-3 resize-none h-20 text-primary placeholder-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  value={currentState.input}
+                  onChange={handleInputChange}
+                  placeholder="Ask a question..."
+                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
+                />
+                <button
+                  onClick={sendMessage}
+                  disabled={currentState.loading || !currentState.input.trim()}
+                  className="bg-primary px-6 py-3 rounded-xl font-semibold hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed self-end whitespace-nowrap"
+                >
+                  {currentState.loading ? 'Sending...' : 'Send'}
+                </button>
+              </div>
             </div>
           </div>
         </div>
