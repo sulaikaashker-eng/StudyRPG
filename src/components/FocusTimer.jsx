@@ -46,7 +46,42 @@ export default function FocusTimer({ onComplete, setStatus }) {
     }, 1000);
   };
 
-  const pauseTimer = () => { clearInterval(intervalRef.current); setState('paused'); };
+  const toggleTimer = () => {
+    if (state === 'running') {
+      clearInterval(intervalRef.current);
+      setState('paused');
+    } else if (state === 'paused') {
+      clearInterval(intervalRef.current);
+      setState('running');
+      intervalRef.current = setInterval(() => {
+        setTimeLeft(prev => {
+          if (prev <= 1) {
+            clearInterval(intervalRef.current);
+            setState('idle');
+            onComplete(Math.max(50, (hours * 60 + minutes) * 2));
+            return (hours * 3600 + minutes * 60);
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    } else {
+      // idle state - start timer
+      if (hours === 0 && minutes === 0) return;
+      setState('running');
+      intervalRef.current = setInterval(() => {
+        setTimeLeft(prev => {
+          if (prev <= 1) {
+            clearInterval(intervalRef.current);
+            setState('idle');
+            onComplete(Math.max(50, (hours * 60 + minutes) * 2));
+            return (hours * 3600 + minutes * 60);
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+  };
+
   const stopTimer = () => { clearInterval(intervalRef.current); setState('idle'); setTimeLeft(hours * 3600 + minutes * 60); };
 
   const updateDuration = (h, m) => {
@@ -126,10 +161,10 @@ export default function FocusTimer({ onComplete, setStatus }) {
         <div className="mt-6 flex items-center justify-center gap-3">
           {/* Resume/Pause button - compact */}
           <button
-            onClick={pauseTimer}
+            onClick={toggleTimer}
             className="px-4 py-2 rounded-lg border border-border text-primary font-medium hover:bg-primaryLight transition-all"
           >
-            {state === 'running' ? 'Pause' : 'Resume'}
+            {state === 'running' ? 'Pause' : state === 'paused' ? 'Resume' : 'Start'}
           </button>
           {/* Reset button */}
           <button
